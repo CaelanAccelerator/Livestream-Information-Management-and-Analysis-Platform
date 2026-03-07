@@ -324,6 +324,16 @@ INSERT INTO MediaNormalized VALUES (2, 'testMediaNormalized2', DATE '2024-01-02'
 INSERT INTO MediaNormalized VALUES (3, 'testMediaNormalized3', DATE '2024-01-03', 30);
 INSERT INTO MediaNormalized VALUES (4, 'testMediaNormalized4', DATE '2024-01-04', 40);
 INSERT INTO MediaNormalized VALUES (5, 'testMediaNormalized5', DATE '2024-01-05', 50);
+INSERT INTO MediaNormalized VALUES (6, 'testMediaNormalized6', DATE '2024-01-01', 10);
+INSERT INTO MediaNormalized VALUES (7, 'testMediaNormalized7', DATE '2024-01-02', 20);
+INSERT INTO MediaNormalized VALUES (8, 'testMediaNormalized8', DATE '2024-01-03', 30);
+INSERT INTO MediaNormalized VALUES (9, 'testMediaNormalized9', DATE '2024-01-04', 40);
+INSERT INTO MediaNormalized VALUES (10, 'testMediaNormalized10', DATE '2024-01-05', 50);
+INSERT INTO MediaNormalized VALUES (11, 'testMediaNormalized11', DATE '2024-01-01', 10);
+INSERT INTO MediaNormalized VALUES (12, 'testMediaNormalized12', DATE '2024-01-02', 20);
+INSERT INTO MediaNormalized VALUES (13, 'testMediaNormalized13', DATE '2024-01-03', 30);
+INSERT INTO MediaNormalized VALUES (14, 'testMediaNormalized14', DATE '2024-01-04', 40);
+INSERT INTO MediaNormalized VALUES (15, 'testMediaNormalized15', DATE '2024-01-05', 50);
 
 INSERT INTO VODs VALUES (1, 'testGenre1', 'testLivestreamerNormalized1');
 INSERT INTO VODs VALUES (2, 'testGenre2', 'testLivestreamerNormalized2');
@@ -331,17 +341,17 @@ INSERT INTO VODs VALUES (3, 'testGenre3', 'testLivestreamerNormalized3');
 INSERT INTO VODs VALUES (4, 'testGenre4', 'testLivestreamerNormalized4');
 INSERT INTO VODs VALUES (5, 'testGenre5', 'testLivestreamerNormalized5');
 
-INSERT INTO Movie VALUES (1, 'testGenre1');
-INSERT INTO Movie VALUES (2, 'testGenre2');
-INSERT INTO Movie VALUES (3, 'testGenre3');
-INSERT INTO Movie VALUES (4, 'testGenre4');
-INSERT INTO Movie VALUES (5, 'testGenre5');
+INSERT INTO Movie VALUES (6, 'testGenre1');
+INSERT INTO Movie VALUES (7, 'testGenre2');
+INSERT INTO Movie VALUES (8, 'testGenre3');
+INSERT INTO Movie VALUES (9, 'testGenre4');
+INSERT INTO Movie VALUES (10, 'testGenre5');
 
-INSERT INTO Episode VALUES (1, 1, 1);
-INSERT INTO Episode VALUES (2, 2, 2);
-INSERT INTO Episode VALUES (3, 3, 3);
-INSERT INTO Episode VALUES (4, 4, 4);
-INSERT INTO Episode VALUES (5, 5, 5);
+INSERT INTO Episode VALUES (11, 1, 1);
+INSERT INTO Episode VALUES (12, 2, 2);
+INSERT INTO Episode VALUES (13, 3, 3);
+INSERT INTO Episode VALUES (14, 4, 4);
+INSERT INTO Episode VALUES (15, 5, 5);
 
 INSERT INTO Livestream VALUES (1, 'testLivestream1', 'testLivestreamerNormalized1', 100, 10, 'testGenre1');
 INSERT INTO Livestream VALUES (2, 'testLivestream2', 'testLivestreamerNormalized2', 200, 20, 'testGenre2');
