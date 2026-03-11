@@ -388,3 +388,5 @@ INSERT INTO Subscribes VALUES ('testViewerNormalized2', 'testLivestreamerNormali
 INSERT INTO Subscribes VALUES ('testViewerNormalized3', 'testLivestreamerNormalized3');
 INSERT INTO Subscribes VALUES ('testViewerNormalized4', 'testLivestreamerNormalized4');
 INSERT INTO Subscribes VALUES ('testViewerNormalized5', 'testLivestreamerNormalized5');
+
+-- DID BY CAELAN
