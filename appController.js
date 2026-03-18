@@ -128,26 +128,5 @@ router.post('/viewers/delete', async (req, res) => {
     }
 });
 
-// ----------------------------------------------------------
-// POSTS endpoints
-
-// create a new post
-router.post('/posts', async (req, res) => {
-    const { title, content, userID } = req.body;
-    const result = await appService.insertPost(title, content, userID);
-    if (result){
-        res.json({ success : true });
-    } else {
-        res.status(500).json({ success : false });
-    }
-});
-
-// get all posts
-router.get('/posts', async (req, res) => {
-    const posts = await appService.fetchAllPosts();
-    res.json({data: posts});
-});
-
-
 
 module.exports = router;

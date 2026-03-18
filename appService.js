@@ -207,19 +207,6 @@ async function deleteViewer(username) {
     }).catch(() => false);
 }
 
-// ----------------------------------------------------------
-// POSTS functions
-
-async function fetchAllPosts() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-             `SELECT id, user_id, title, content, created_at FROM POSTS ORDER BY created_at DESC`
-        );
-        return result.rows;
-    }).catch(() => {
-        return [];
-    });
-}
 
 module.exports = {
     testOracleConnection,
@@ -235,6 +222,4 @@ module.exports = {
     fetchViewerByUsername,
     updateViewer,
     deleteViewer,
-    // POSTS
-    fetchAllPosts
-};
+}
