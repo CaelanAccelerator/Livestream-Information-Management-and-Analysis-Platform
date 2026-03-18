@@ -143,80 +143,68 @@ async function countDemotable() {
 }
 
 // ----------------------------------------------------------
-// USERS functions
+// VIEWER functions
 
-async function registerUser(username, email, password) {
+async function registerViewer(username, password, tierFee) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `INSERT INTO USERS (username, email, password) VALUES (:username, :email, :password)`,
-            [username, email, password],
+            `INSERT INTO ViewerNormalized (username, password, tierFee) VALUES (:username, :password, :tierFee)`,
+            [username, password, tierFee],
             { autoCommit: true }
         );
         return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(() => {
-        return false;
-    });
+    }).catch(() => false);
 }
 
-async function loginUser(email, password) {
+async function loginViewer(username, password) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT id, username, email FROM USERS WHERE email=:email AND password=:password`,
-            [email, password]
+            `SELECT username, tierFee FROM ViewerNormalized WHERE username=:username AND password=:password`,
+            [username, password]
         );
         return result.rows.length > 0 ? result.rows[0] : null;
-    }).catch(() => {
-        return null;
-    });
+    }).catch(() => null);
 }
 
-async function fetchAllUsers() {
+async function fetchAllViewers() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT id, username, email FROM USERS`
+            `SELECT username, tierFee FROM ViewerNormalized`
         );
         return result.rows;
-    }).catch(() => {
-        return [];
-    });
+    }).catch(() => []);
 }
 
-async function fetchUserById(id) {
+async function fetchViewerByUsername(username) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT id, username, email FROM USERS WHERE id=:id`,
-            [id]
+            `SELECT username, tierFee FROM ViewerNormalized WHERE username=:username`,
+            [username]
         );
         return result.rows.length > 0 ? result.rows[0] : null;
-    }).catch(() => {
-        return null;
-    });
+    }).catch(() => null);
 }
 
-async function updateUser(id, username, email) {
+async function updateViewer(username, password) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `UPDATE USERS SET username=:username, email=:email WHERE id=:id`,
-            [username, email, id],
+            `UPDATE ViewerNormalized SET password=:password WHERE username=:username`,
+            [password, username],
             { autoCommit: true }
         );
         return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(() => {
-        return false;
-    });
+    }).catch(() => false);
 }
 
-async function deleteUser(id) {
+async function deleteViewer(username) {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `DELETE FROM USERS WHERE id=:id`,
-            [id],
+            `DELETE FROM ViewerNormalized WHERE username=:username`,
+            [username],
             { autoCommit: true }
         );
         return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(() => {
-        return false;
-    });
+    }).catch(() => false);
 }
 
 // ----------------------------------------------------------

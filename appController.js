@@ -65,12 +65,12 @@ router.get('/count-demotable', async (req, res) => {
 });
 
 // ----------------------------------------------------------
-// USERS endpoints
+// VIEWER endpoints
 
-// register a new user
-('/users/register', async (req, res) => {
-    const { username, email, password } = req.body;
-    const result = await appService.registerUser(username, email, password);
+// sign up a new viewer
+router.post('/signup', async (req, res) => {
+    const { username, password, tierFee } = req.body;
+    const result = await appService.registerViewer(username, password, tierFee);
     if (result) {
         res.json({ success: true });
     } else {
@@ -78,38 +78,38 @@ router.get('/count-demotable', async (req, res) => {
     }
 });
 
-// login
-router.post('/users/login', async (req, res) => {
-    const { email, password } = req.body;
-    const user = await appService.loginUser(email, password);
-    if (user) {
-        res.json({ success: true, data: user });
+// log in a viewer
+router.post('/login', async (req, res) => {
+    const { username, password } = req.body;
+    const viewer = await appService.loginViewer(username, password);
+    if (viewer) {
+        res.json({ success: true, data: viewer });
     } else {
         res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 });
 
-// get all users
-router.get('/users', async (req, res) => {
-    const users = await appService.fetchAllUsers();
-    res.json({ data: users });
+// get all viewers
+router.get('/viewers', async (req, res) => {
+    const viewers = await appService.fetchAllViewers();
+    res.json({ data: viewers });
 });
 
-// get a single user by ID
-router.get('/users/:id', async (req, res) => {
-    const { id } = req.params;
-    const user = await appService.fetchUserById(id);
-    if (user) {
-        res.json({ success: true, data: user });
+// get a single viewer by username
+router.get('/viewers/:username', async (req, res) => {
+    const { username } = req.params;
+    const viewer = await appService.fetchViewerByUsername(username);
+    if (viewer) {
+        res.json({ success: true, data: viewer });
     } else {
-        res.status(404).json({ success: false, message: 'User not found' });
+        res.status(404).json({ success: false, message: 'Viewer not found' });
     }
 });
 
-// update a user's username or email
-router.post('/users/update', async (req, res) => {
-    const { id, username, email } = req.body;
-    const result = await appService.updateUser(id, username, email);
+// update viewer password
+router.post('/viewers/update', async (req, res) => {
+    const { username, password } = req.body;
+    const result = await appService.updateViewer(username, password);
     if (result) {
         res.json({ success: true });
     } else {
@@ -117,10 +117,10 @@ router.post('/users/update', async (req, res) => {
     }
 });
 
-// delete a user
-router.post('/users/delete', async (req, res) => {
-    const { id } = req.body;
-    const result = await appService.deleteUser(id);
+// delete a viewer
+router.post('/viewers/delete', async (req, res) => {
+    const { username } = req.body;
+    const result = await appService.deleteViewer(username);
     if (result) {
         res.json({ success: true });
     } else {
