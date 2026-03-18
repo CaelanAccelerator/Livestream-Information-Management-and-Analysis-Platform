@@ -78,6 +78,34 @@ router.get('/count-demotable', async (req, res) => {
     }
 });
 
+// login
+router.post('/users/login', async (req, res) => {
+    const { email, password } = req.body;
+    const user = await appService.loginUser(email, password);
+    if (user) {
+        res.json({ success: true, data: user });
+    } else {
+        res.status(401).json({ success: false, message: 'Invalid credentials' });
+    }
+});
+
+// get all users
+router.get('/users', async (req, res) => {
+    const users = await appService.fetchAllUsers();
+    res.json({ data: users });
+});
+
+// get a single user by ID
+router.get('/users/:id', async (req, res) => {
+    const { id } = req.params;
+    const user = await appService.fetchUserById(id);
+    if (user) {
+        res.json({ success: true, data: user });
+    } else {
+        res.status(404).json({ success: false, message: 'User not found' });
+    }
+});
+
 
 
 // ----------------------------------------------------------

@@ -158,6 +158,41 @@ async function registerUser(username, email, password) {
     });
 }
 
+async function loginUser(email, password) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT id, username, email FROM USERS WHERE email=:email AND password=:password`,
+            [email, password]
+        );
+        return result.rows.length > 0 ? result.rows[0] : null;
+    }).catch(() => {
+        return null;
+    });
+}
+
+async function fetchAllUsers() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT id, username, email FROM USERS`
+        );
+        return result.rows;
+    }).catch(() => {
+        return [];
+    });
+}
+
+async function fetchUserById(id) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT id, username, email FROM USERS WHERE id=:id`,
+            [id]
+        );
+        return result.rows.length > 0 ? result.rows[0] : null;
+    }).catch(() => {
+        return null;
+    });
+}
+
 // ----------------------------------------------------------
 // POSTS functions
 
@@ -181,6 +216,8 @@ module.exports = {
     countDemotable,
     // USERS
     registerUser,
+    loginUser,
+    fetchAllUsers,
     // POSTS
     fetchAllPosts
 };
