@@ -128,5 +128,58 @@ router.post('/viewers/delete', async (req, res) => {
     }
 });
 
+// ----------------------------------------------------------
+// LIVESTREAMER endpoints
+
+// get all livestreamers
+router.get('/livestreamers', async (req, res) => {
+    const livestreamers = await appService.fetchAllLivestreamers();
+    res.json({ data: livestreamers });
+});
+
+// get a single livestreamer by channelName
+router.get('/livestreamers/:channelName', async (req, res) => {
+    const { channelName } = req.params;
+    const livestreamer = await appService.fetchLivestreamerByChannel(channelName);
+    if (livestreamer) {
+        res.json({ success: true, data: livestreamer });
+    } else {
+        res.status(404).json({ success: false, message: 'Livestreamer not found' });
+    }
+});
+
+// create a new livestreamer channel
+router.post('/livestreamers', async (req, res) => {
+    const { channelName, subCount, timezone } = req.body;
+    const result = await appService.insertLivestreamer(channelName, subCount, timezone);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// update a livestreamer
+router.post('/livestreamers/update', async (req, res) => {
+    const { channelName, subCount, timezone } = req.body;
+    const result = await appService.updateLivestreamer(channelName, subCount, timezone);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// delete a livestreamer
+router.post('/livestreamers/delete', async (req, res) => {
+    const { channelName } = req.body;
+    const result = await appService.deleteLivestreamer(channelName);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
 
 module.exports = router;

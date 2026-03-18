@@ -207,6 +207,61 @@ async function deleteViewer(username) {
     }).catch(() => false);
 }
 
+// ----------------------------------------------------------
+// LIVESTREAMER functions
+
+async function fetchAllLivestreamers() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT channelName, subCount, timezone FROM LivestreamerNormalized`
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function fetchLivestreamerByChannel(channelName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT channelName, subCount, timezone FROM LivestreamerNormalized WHERE channelName=:channelName`,
+            [channelName]
+        );
+        return result.rows.length > 0 ? result.rows[0] : null;
+    }).catch(() => null);
+}
+
+async function insertLivestreamer(channelName, subCount, timezone) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO LivestreamerNormalized (channelName, subCount, timezone) VALUES (:channelName, :subCount, :timezone)`,
+            [channelName, subCount, timezone],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+async function updateLivestreamer(channelName, subCount, timezone) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `UPDATE LivestreamerNormalized SET subCount=:subCount, timezone=:timezone WHERE channelName=:channelName`,
+            [subCount, timezone, channelName],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+async function deleteLivestreamer(channelName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM LivestreamerNormalized WHERE channelName=:channelName`,
+            [channelName],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
 
 module.exports = {
     testOracleConnection,
@@ -215,11 +270,17 @@ module.exports = {
     insertDemotable, 
     updateNameDemotable, 
     countDemotable,
-    // USERS
+    // viewers
     registerViewer,
     loginViewer,
     fetchAllViewers,
     fetchViewerByUsername,
     updateViewer,
     deleteViewer,
+    // livestreamers
+    fetchAllLivestreamers,
+    fetchLivestreamerByChannel,
+    insertLivestreamer,
+    updateLivestreamer,
+    deleteLivestreamer,
 }
