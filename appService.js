@@ -262,6 +262,71 @@ async function deleteLivestreamer(channelName) {
     }).catch(() => false);
 }
 
+// ----------------------------------------------------------
+// LIVESTREAM functions
+
+async function fetchAllLivestreams() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT streamID, streamName, channelName, viewCount, duration, genreName FROM Livestream`
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function fetchLivestreamById(streamID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT streamID, streamName, channelName, viewCount, duration, genreName FROM Livestream WHERE streamID=:streamID`,
+            [streamID]
+        );
+        return result.rows.length > 0 ? result.rows[0] : null;
+    }).catch(() => null);
+}
+
+async function fetchStreamsByChannel(channelName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT streamID, streamName, viewCount, duration, genreName FROM Livestream WHERE channelName=:channelName`,
+            [channelName]
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function insertLivestream(streamID, streamName, channelName, viewCount, duration, genreName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO Livestream (streamID, streamName, channelName, viewCount, duration, genreName) VALUES (:streamID, :streamName, :channelName, :viewCount, :duration, :genreName)`,
+            [streamID, streamName, channelName, viewCount, duration, genreName],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+async function updateLivestream(streamID, streamName, viewCount) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `UPDATE Livestream SET streamName=:streamName, viewCount=:viewCount WHERE streamID=:streamID`,
+            [streamName, viewCount, streamID],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+async function deleteLivestream(streamID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM Livestream WHERE streamID=:streamID`,
+            [streamID],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
 
 module.exports = {
     testOracleConnection,
@@ -283,4 +348,11 @@ module.exports = {
     insertLivestreamer,
     updateLivestreamer,
     deleteLivestreamer,
+    // livestreams
+    fetchAllLivestreams,
+    fetchLivestreamById,
+    fetchStreamsByChannel,
+    insertLivestream,
+    updateLivestream,
+    deleteLivestream,
 }

@@ -181,5 +181,64 @@ router.post('/livestreamers/delete', async (req, res) => {
     }
 });
 
+// ----------------------------------------------------------
+// LIVESTREAM endpoints
+
+// get all livestreams
+router.get('/streams', async (req, res) => {
+    const streams = await appService.fetchAllLivestreams();
+    res.json({ data: streams });
+});
+
+// get a single livestream by streamID
+router.get('/streams/:streamID', async (req, res) => {
+    const { streamID } = req.params;
+    const stream = await appService.fetchLivestreamById(streamID);
+    if (stream) {
+        res.json({ success: true, data: stream });
+    } else {
+        res.status(404).json({ success: false, message: 'Stream not found' });
+    }
+});
+
+// get all streams by a channel
+router.get('/livestreamers/:channelName/streams', async (req, res) => {
+    const { channelName } = req.params;
+    const streams = await appService.fetchStreamsByChannel(channelName);
+    res.json({ data: streams });
+});
+
+// create a new livestream
+router.post('/createStream', async (req, res) => {
+    const { streamID, streamName, channelName, viewCount, duration, genreName } = req.body;
+    const result = await appService.insertLivestream(streamID, streamName, channelName, viewCount, duration, genreName);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// update a livestream
+router.post('/streams/update', async (req, res) => {
+    const { streamID, streamName, viewCount } = req.body;
+    const result = await appService.updateLivestream(streamID, streamName, viewCount);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// delete a livestream
+router.post('/streams/delete', async (req, res) => {
+    const { streamID } = req.body;
+    const result = await appService.deleteLivestream(streamID);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
 
 module.exports = router;
