@@ -229,12 +229,12 @@ module.exports = {
     updateNameDemotable, 
     countDemotable,
     // USERS
-    registerUser,
-    loginUser,
-    fetchAllUsers,
-    fetchUserById,
-    updateUser,
-    deleteUser,
+    registerViewer,
+    loginViewer,
+    fetchAllViewers,
+    fetchViewerByUsername,
+    updateViewer,
+    deleteViewer,
     // POSTS
     fetchAllPosts
 };
