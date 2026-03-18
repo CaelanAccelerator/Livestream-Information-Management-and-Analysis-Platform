@@ -327,6 +327,72 @@ async function deleteLivestream(streamID) {
     }).catch(() => false);
 }
 
+// ----------------------------------------------------------
+// VOD functions
+
+async function fetchAllVODs() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT v.mediaID, m.name, m.uploadDate, m.duration, v.genreName, v.uploadStreamer
+             FROM VODs v JOIN MediaNormalized m ON v.mediaID = m.mediaID`
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function fetchVODById(mediaID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT v.mediaID, m.name, m.uploadDate, m.duration, v.genreName, v.uploadStreamer
+             FROM VODs v JOIN MediaNormalized m ON v.mediaID = m.mediaID
+             WHERE v.mediaID=:mediaID`,
+            [mediaID]
+        );
+        return result.rows.length > 0 ? result.rows[0] : null;
+    }).catch(() => null);
+}
+
+async function fetchVODsByChannel(channelName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT v.mediaID, m.name, m.uploadDate, m.duration, v.genreName
+             FROM VODs v JOIN MediaNormalized m ON v.mediaID = m.mediaID
+             WHERE v.uploadStreamer=:channelName`,
+            [channelName]
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function insertVOD(mediaID, name, uploadDate, duration, genreName, uploadStreamer) {
+    return await withOracleDB(async (connection) => {
+        // Insert into MediaNormalized first, then VODs
+        await connection.execute(
+            `INSERT INTO MediaNormalized (mediaID, name, uploadDate, duration) VALUES (:mediaID, :name, TO_DATE(:uploadDate, 'YYYY-MM-DD'), :duration)`,
+            [mediaID, name, uploadDate, duration],
+            { autoCommit: false }
+        );
+        const result = await connection.execute(
+            `INSERT INTO VODs (mediaID, genreName, uploadStreamer) VALUES (:mediaID, :genreName, :uploadStreamer)`,
+            [mediaID, genreName, uploadStreamer],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+async function deleteVOD(mediaID) {
+    return await withOracleDB(async (connection) => {
+        // Deleting from MediaNormalized cascades to VODs
+        const result = await connection.execute(
+            `DELETE FROM MediaNormalized WHERE mediaID=:mediaID`,
+            [mediaID],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
 
 module.exports = {
     testOracleConnection,
@@ -355,4 +421,10 @@ module.exports = {
     insertLivestream,
     updateLivestream,
     deleteLivestream,
+    // vods
+    fetchAllVODs,
+    fetchVODById,
+    fetchVODsByChannel,
+    insertVOD,
+    deleteVOD,
 }

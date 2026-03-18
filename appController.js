@@ -241,4 +241,53 @@ router.post('/streams/delete', async (req, res) => {
     }
 });
 
+// ----------------------------------------------------------
+// VOD endpoints
+
+// get all VODs
+router.get('/videos', async (req, res) => {
+    const vods = await appService.fetchAllVODs();
+    res.json({ data: vods });
+});
+
+// get a single VOD by mediaID
+router.get('/videos/:mediaID', async (req, res) => {
+    const { mediaID } = req.params;
+    const vod = await appService.fetchVODById(mediaID);
+    if (vod) {
+        res.json({ success: true, data: vod });
+    } else {
+        res.status(404).json({ success: false, message: 'VOD not found' });
+    }
+});
+
+// get all VODs by a channel
+router.get('/livestreamers/:channelName/videos', async (req, res) => {
+    const { channelName } = req.params;
+    const vods = await appService.fetchVODsByChannel(channelName);
+    res.json({ data: vods });
+});
+
+// insert a new VOD (also inserts into MediaNormalized first)
+router.post('/videos', async (req, res) => {
+    const { mediaID, name, uploadDate, duration, genreName, uploadStreamer } = req.body;
+    const result = await appService.insertVOD(mediaID, name, uploadDate, duration, genreName, uploadStreamer);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// delete a VOD
+router.post('/videos/delete', async (req, res) => {
+    const { mediaID } = req.body;
+    const result = await appService.deleteVOD(mediaID);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
 module.exports = router;
