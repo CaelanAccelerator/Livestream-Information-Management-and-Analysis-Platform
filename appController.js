@@ -64,5 +64,42 @@ router.get('/count-demotable', async (req, res) => {
     }
 });
 
+// ----------------------------------------------------------
+// USERS endpoints
+
+// register a new user
+('/users/register', async (req, res) => {
+    const { username, email, password } = req.body;
+    const result = await appService.registerUser(username, email, password);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+
+
+// ----------------------------------------------------------
+// POSTS endpoints
+
+// create a new post
+router.post('/posts', async (req, res) => {
+    const { title, content, userID } = req.body;
+    const result = await appService.insertPost(title, content, userID);
+    if (result){
+        res.json({ success : true });
+    } else {
+        res.status(500).json({ success : false });
+    }
+});
+
+// get all posts
+router.get('/posts', async (req, res) => {
+    const posts = await appService.fetchAllPosts();
+    res.json({data: posts});
+});
+
+
 
 module.exports = router;

@@ -142,11 +142,45 @@ async function countDemotable() {
     });
 }
 
+// ----------------------------------------------------------
+// USERS functions
+
+async function registerUser(username, email, password) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO USERS (username, email, password) VALUES (:username, :email, :password)`,
+            [username, email, password],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => {
+        return false;
+    });
+}
+
+// ----------------------------------------------------------
+// POSTS functions
+
+async function fetchAllPosts() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+             `SELECT id, user_id, title, content, created_at FROM POSTS ORDER BY created_at DESC`
+        );
+        return result.rows;
+    }).catch(() => {
+        return [];
+    });
+}
+
 module.exports = {
     testOracleConnection,
     fetchDemotableFromDb,
     initiateDemotable, 
     insertDemotable, 
     updateNameDemotable, 
-    countDemotable
+    countDemotable,
+    // USERS
+    registerUser,
+    // POSTS
+    fetchAllPosts
 };
