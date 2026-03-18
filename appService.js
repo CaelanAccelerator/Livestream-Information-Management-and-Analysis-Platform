@@ -193,6 +193,32 @@ async function fetchUserById(id) {
     });
 }
 
+async function updateUser(id, username, email) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `UPDATE USERS SET username=:username, email=:email WHERE id=:id`,
+            [username, email, id],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => {
+        return false;
+    });
+}
+
+async function deleteUser(id) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM USERS WHERE id=:id`,
+            [id],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => {
+        return false;
+    });
+}
+
 // ----------------------------------------------------------
 // POSTS functions
 
@@ -218,6 +244,9 @@ module.exports = {
     registerUser,
     loginUser,
     fetchAllUsers,
+    fetchUserById,
+    updateUser,
+    deleteUser,
     // POSTS
     fetchAllPosts
 };

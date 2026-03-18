@@ -106,7 +106,27 @@ router.get('/users/:id', async (req, res) => {
     }
 });
 
+// update a user's username or email
+router.post('/users/update', async (req, res) => {
+    const { id, username, email } = req.body;
+    const result = await appService.updateUser(id, username, email);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
 
+// delete a user
+router.post('/users/delete', async (req, res) => {
+    const { id } = req.body;
+    const result = await appService.deleteUser(id);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
 
 // ----------------------------------------------------------
 // POSTS endpoints
