@@ -393,6 +393,120 @@ async function deleteVOD(mediaID) {
     }).catch(() => false);
 }
 
+// ----------------------------------------------------------
+// MOVIE functions
+
+async function fetchAllMovies() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT mo.mediaID, m.name, m.uploadDate, m.duration, mo.genreName
+             FROM Movie mo JOIN MediaNormalized m ON mo.mediaID = m.mediaID`
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function fetchMovieById(mediaID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT mo.mediaID, m.name, m.uploadDate, m.duration, mo.genreName
+             FROM Movie mo JOIN MediaNormalized m ON mo.mediaID = m.mediaID
+             WHERE mo.mediaID=:mediaID`,
+            [mediaID]
+        );
+        return result.rows.length > 0 ? result.rows[0] : null;
+    }).catch(() => null);
+}
+
+async function insertMovie(mediaID, name, uploadDate, duration, genreName) {
+    return await withOracleDB(async (connection) => {
+        await connection.execute(
+            `INSERT INTO MediaNormalized (mediaID, name, uploadDate, duration) VALUES (:mediaID, :name, TO_DATE(:uploadDate, 'YYYY-MM-DD'), :duration)`,
+            [mediaID, name, uploadDate, duration],
+            { autoCommit: false }
+        );
+        const result = await connection.execute(
+            `INSERT INTO Movie (mediaID, genreName) VALUES (:mediaID, :genreName)`,
+            [mediaID, genreName],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+async function deleteMovie(mediaID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM MediaNormalized WHERE mediaID=:mediaID`,
+            [mediaID],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+
+// ----------------------------------------------------------
+// SHOW + EPISODE functions
+
+async function fetchAllShows() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT showID, showName, numberOfEpisodes, genreName FROM Show`
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function fetchShowById(showID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT showID, showName, numberOfEpisodes, genreName FROM Show WHERE showID=:showID`,
+            [showID]
+        );
+        return result.rows.length > 0 ? result.rows[0] : null;
+    }).catch(() => null);
+}
+
+async function fetchEpisodesByShow(showID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT e.mediaID, m.name, m.uploadDate, m.duration, e.episodeNumber
+             FROM Episode e JOIN MediaNormalized m ON e.mediaID = m.mediaID
+             WHERE e.showID=:showID ORDER BY e.episodeNumber`,
+            [showID]
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function insertShow(showID, showName, numberOfEpisodes, genreName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO Show (showID, showName, numberOfEpisodes, genreName) VALUES (:showID, :showName, :numberOfEpisodes, :genreName)`,
+            [showID, showName, numberOfEpisodes, genreName],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+async function insertEpisode(mediaID, name, uploadDate, duration, episodeNumber, showID) {
+    return await withOracleDB(async (connection) => {
+        await connection.execute(
+            `INSERT INTO MediaNormalized (mediaID, name, uploadDate, duration) VALUES (:mediaID, :name, TO_DATE(:uploadDate, 'YYYY-MM-DD'), :duration)`,
+            [mediaID, name, uploadDate, duration],
+            { autoCommit: false }
+        );
+        const result = await connection.execute(
+            `INSERT INTO Episode (mediaID, episodeNumber, showID) VALUES (:mediaID, :episodeNumber, :showID)`,
+            [mediaID, episodeNumber, showID],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
 
 module.exports = {
     testOracleConnection,
@@ -427,4 +541,15 @@ module.exports = {
     fetchVODsByChannel,
     insertVOD,
     deleteVOD,
+    // movies
+    fetchAllMovies,
+    fetchMovieById,
+    insertMovie,
+    deleteMovie,
+    // shows + episodes
+    fetchAllShows,
+    fetchShowById,
+    fetchEpisodesByShow,
+    insertShow,
+    insertEpisode,
 }

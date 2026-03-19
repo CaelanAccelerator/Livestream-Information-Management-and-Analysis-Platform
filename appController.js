@@ -290,4 +290,96 @@ router.post('/videos/delete', async (req, res) => {
     }
 });
 
+// ----------------------------------------------------------
+// MOVIE endpoints
+
+// get all movies
+router.get('/movies', async (req, res) => {
+    const movies = await appService.fetchAllMovies();
+    res.json({ data: movies });
+});
+
+// get a single movie by mediaID
+router.get('/movies/:mediaID', async (req, res) => {
+    const { mediaID } = req.params;
+    const movie = await appService.fetchMovieById(mediaID);
+    if (movie) {
+        res.json({ success: true, data: movie });
+    } else {
+        res.status(404).json({ success: false, message: 'Movie not found' });
+    }
+});
+
+// insert a new movie
+router.post('/movies', async (req, res) => {
+    const { mediaID, name, uploadDate, duration, genreName } = req.body;
+    const result = await appService.insertMovie(mediaID, name, uploadDate, duration, genreName);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// delete a movie
+router.post('/movies/delete', async (req, res) => {
+    const { mediaID } = req.body;
+    const result = await appService.deleteMovie(mediaID);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+
+// ----------------------------------------------------------
+// SHOW + EPISODE endpoints
+
+// get all shows
+router.get('/shows', async (req, res) => {
+    const shows = await appService.fetchAllShows();
+    res.json({ data: shows });
+});
+
+// get a single show by showID
+router.get('/shows/:showID', async (req, res) => {
+    const { showID } = req.params;
+    const show = await appService.fetchShowById(showID);
+    if (show) {
+        res.json({ success: true, data: show });
+    } else {
+        res.status(404).json({ success: false, message: 'Show not found' });
+    }
+});
+
+// get all episodes for a show
+router.get('/shows/:showID/episodes', async (req, res) => {
+    const { showID } = req.params;
+    const episodes = await appService.fetchEpisodesByShow(showID);
+    res.json({ data: episodes });
+});
+
+// insert a new show
+router.post('/shows', async (req, res) => {
+    const { showID, showName, numberOfEpisodes, genreName } = req.body;
+    const result = await appService.insertShow(showID, showName, numberOfEpisodes, genreName);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// insert a new episode
+router.post('/episodes', async (req, res) => {
+    const { mediaID, name, uploadDate, duration, episodeNumber, showID } = req.body;
+    const result = await appService.insertEpisode(mediaID, name, uploadDate, duration, episodeNumber, showID);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
 module.exports = router;
