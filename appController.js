@@ -426,4 +426,79 @@ router.post('/chatrooms/:chatRoomID/messages', async (req, res) => {
     }
 });
 
+// ----------------------------------------------------------
+// SUBSCRIBE endpoints
+
+// get all channels a viewer subscribes to
+router.get('/viewers/:username/subscriptions', async (req, res) => {
+    const { username } = req.params;
+    const subs = await appService.fetchSubscriptionsByViewer(username);
+    res.json({ data: subs });
+});
+
+// subscribe to a channel
+router.post('/subscribe', async (req, res) => {
+    const { username, channelName } = req.body;
+    const result = await appService.insertSubscription(username, channelName);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// unsubscribe from a channel
+router.post('/unsubscribe', async (req, res) => {
+    const { username, channelName } = req.body;
+    const result = await appService.deleteSubscription(username, channelName);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+
+// ----------------------------------------------------------
+// MODERATOR endpoints
+
+// get all moderators for a stream
+router.get('/streams/:streamID/moderators', async (req, res) => {
+    const { streamID } = req.params;
+    const mods = await appService.fetchModeratorsByStream(streamID);
+    res.json({ data: mods });
+});
+
+// assign a moderator to a stream
+router.post('/moderates', async (req, res) => {
+    const { moderatorUsername, streamID } = req.body;
+    const result = await appService.insertModerator(moderatorUsername, streamID);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// remove a moderator from a stream
+router.post('/moderates/delete', async (req, res) => {
+    const { moderatorUsername, streamID } = req.body;
+    const result = await appService.deleteModerator(moderatorUsername, streamID);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+
+// ----------------------------------------------------------
+// GENRE endpoints
+
+// get all genres
+router.get('/genres', async (req, res) => {
+    const genres = await appService.fetchAllGenres();
+    res.json({ data: genres });
+});
+
 module.exports = router;

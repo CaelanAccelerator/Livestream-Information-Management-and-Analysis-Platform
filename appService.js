@@ -560,6 +560,89 @@ async function insertMessage(chatRoomID, time, contents, sender) {
     }).catch(() => false);
 }
 
+// ----------------------------------------------------------
+// SUBSCRIBE functions
+
+async function fetchSubscriptionsByViewer(username) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT channelName FROM Subscribes WHERE username=:username`,
+            [username]
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function insertSubscription(username, channelName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO Subscribes (username, channelName) VALUES (:username, :channelName)`,
+            [username, channelName],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+async function deleteSubscription(username, channelName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM Subscribes WHERE username=:username AND channelName=:channelName`,
+            [username, channelName],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+
+// ----------------------------------------------------------
+// MODERATOR functions
+
+async function fetchModeratorsByStream(streamID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT moderatorUsername FROM Moderates WHERE streamID=:streamID`,
+            [streamID]
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function insertModerator(moderatorUsername, streamID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO Moderates (moderatorUsername, streamID) VALUES (:moderatorUsername, :streamID)`,
+            [moderatorUsername, streamID],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+async function deleteModerator(moderatorUsername, streamID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM Moderates WHERE moderatorUsername=:moderatorUsername AND streamID=:streamID`,
+            [moderatorUsername, streamID],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+
+// ----------------------------------------------------------
+// GENRE functions
+
+async function fetchAllGenres() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT genreName, genreSize, genreDescription FROM Genre`
+        );
+        return result.rows;
+    }).catch(() => []);
+}
 
 module.exports = {
     testOracleConnection,
@@ -610,4 +693,14 @@ module.exports = {
     insertChatroom,
     fetchMessagesByChatroom,
     insertMessage,
+    // subscriptions
+    fetchSubscriptionsByViewer,
+    insertSubscription,
+    deleteSubscription,
+    // moderators
+    fetchModeratorsByStream,
+    insertModerator,
+    deleteModerator,
+    // genres
+    fetchAllGenres
 }
