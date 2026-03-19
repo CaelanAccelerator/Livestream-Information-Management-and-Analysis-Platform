@@ -382,4 +382,48 @@ router.post('/episodes', async (req, res) => {
     }
 });
 
+// ----------------------------------------------------------
+// CHATROOM + MESSAGE endpoints
+
+// get chatroom for a stream
+router.get('/streams/:streamID/chatroom', async (req, res) => {
+    const { streamID } = req.params;
+    const chatroom = await appService.fetchChatroomByStream(streamID);
+    if (chatroom) {
+        res.json({ success: true, data: chatroom });
+    } else {
+        res.status(404).json({ success: false, message: 'Chatroom not found' });
+    }
+});
+
+// create a chatroom for a stream
+router.post('/chatrooms', async (req, res) => {
+    const { chatRoomID, chatRules, createdDate, streamID } = req.body;
+    const result = await appService.insertChatroom(chatRoomID, chatRules, createdDate, streamID);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// get all messages in a chatroom
+router.get('/chatrooms/:chatRoomID/messages', async (req, res) => {
+    const { chatRoomID } = req.params;
+    const messages = await appService.fetchMessagesByChatroom(chatRoomID);
+    res.json({ data: messages });
+});
+
+// post a message to a chatroom
+router.post('/chatrooms/:chatRoomID/messages', async (req, res) => {
+    const { chatRoomID } = req.params;
+    const { time, contents, sender } = req.body;
+    const result = await appService.insertMessage(chatRoomID, time, contents, sender);
+    if (result) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
 module.exports = router;

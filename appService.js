@@ -507,6 +507,59 @@ async function insertEpisode(mediaID, name, uploadDate, duration, episodeNumber,
     }).catch(() => false);
 }
 
+// ----------------------------------------------------------
+// CHATROOM + MESSAGE functions
+
+async function fetchChatroomByStream(streamID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT chatRoomID, chatRules, createdDate, streamID FROM ChatRoom WHERE streamID=:streamID`,
+            [streamID]
+        );
+        return result.rows.length > 0 ? result.rows[0] : null;
+    }).catch(() => null);
+}
+
+async function insertChatroom(chatRoomID, chatRules, createdDate, streamID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO ChatRoom (chatRoomID, chatRules, createdDate, streamID) VALUES (:chatRoomID, :chatRules, TO_DATE(:createdDate, 'YYYY-MM-DD'), :streamID)`,
+            [chatRoomID, chatRules, createdDate, streamID],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
+async function fetchMessagesByChatroom(chatRoomID) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT m.time, m.contents, m.sender
+             FROM Message m JOIN Posts p ON m.time = p.time AND m.sender = p.sender
+             WHERE p.chatRoomID=:chatRoomID ORDER BY m.time`,
+            [chatRoomID]
+        );
+        return result.rows;
+    }).catch(() => []);
+}
+
+async function insertMessage(chatRoomID, time, contents, sender) {
+    return await withOracleDB(async (connection) => {
+        // Insert into Message first, then Posts
+        await connection.execute(
+            `INSERT INTO Message (time, contents, sender) VALUES (TO_TIMESTAMP(:time, 'YYYY-MM-DD HH24:MI:SS'), :contents, :sender)`,
+            [time, contents, sender],
+            { autoCommit: false }
+        );
+        const result = await connection.execute(
+            `INSERT INTO Posts (chatRoomID, time, sender) VALUES (:chatRoomID, TO_TIMESTAMP(:time, 'YYYY-MM-DD HH24:MI:SS'), :sender)`,
+            [chatRoomID, time, sender],
+            { autoCommit: true }
+        );
+        return result.rowsAffected && result.rowsAffected > 0;
+    }).catch(() => false);
+}
+
 
 module.exports = {
     testOracleConnection,
@@ -552,4 +605,9 @@ module.exports = {
     fetchEpisodesByShow,
     insertShow,
     insertEpisode,
+    // chatrooms + messages
+    fetchChatroomByStream,
+    insertChatroom,
+    fetchMessagesByChatroom,
+    insertMessage,
 }
