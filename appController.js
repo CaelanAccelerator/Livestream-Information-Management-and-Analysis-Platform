@@ -501,4 +501,78 @@ router.get('/genres', async (req, res) => {
     res.json({ data: genres });
 });
 
+// Required 10 queries
+// Q1: INSERT — insert a new VOD (affects MediaNormalized + VODs)
+router.post('/requirement/insert-vod', async (req, res) => {
+    const { mediaID, name, uploadDate, duration, genreName, uploadStreamer } = req.body;
+    const result = await appService.insertVODWithValidation(mediaID, name, uploadDate, duration, genreName, uploadStreamer);
+    if (result.success) {
+        res.status(200).json({ success: true });
+    } else {
+        res.status(400).json({ success: false, message: result.error });
+    }
+});
+ 
+// Q2: UPDATE — update any non-PK attributes of a Livestream
+router.post('/requirement/update-livestream', async (req, res) => {
+    const { streamID, updates } = req.body;
+    const result = await appService.updateLivestreamFlexible(streamID, updates);
+    if (result.success) {
+        res.status(201).json({ success: true });
+    } else {
+        res.status(400).json({ success: false, message: result.error });
+    }
+});
+ 
+// Q3: DELETE — already served by POST /viewers/delete
+ 
+// Q4: SELECTION — dynamic AND/OR search on Show
+router.post('/requirement/select-shows', async (req, res) => {
+    const { conditions } = req.body;
+    const result = await appService.selectShowsByCondition(conditions);
+    if (result.success === false) {
+        res.status(400).json({ success: false, message: result.error });
+    } else {
+        res.status(200).json({ success: true, data: result });
+    }
+});
+ 
+// Q5: PROJECTION — choose columns from Genre
+router.post('/requirement/project-genre', async (req, res) => {
+    const { selectedAttributes } = req.body;
+    const result = await appService.projectGenre(selectedAttributes);
+    res.status(200).json({ success: true, columns: result.columns, data: result.rows });
+});
+ 
+// Q6: JOIN — find subscribers of a channel with their tier info
+router.get('/requirement/join-subscribers/:channelName', async (req, res) => {
+    const { channelName } = req.params;
+    const result = await appService.joinSubscribersByChannel(channelName);
+    res.status(200).status(200).json({ success: true, data: result });
+});
+ 
+// Q7: GROUP BY — average views per genre
+router.get('/requirement/avg-views-by-genre', async (req, res) => {
+    const result = await appService.aggregateAvgViewsByGenre();
+    res.status(200).json({ success: true, data: result });
+});
+ 
+// Q8: HAVING — channels with fewer than 10 streams
+router.get('/requirement/channels-few-streams', async (req, res) => {
+    const result = await appService.aggregateChannelsHavingMultipleStreams();
+    res.status(200).json({ success: true, data: result });
+});
+ 
+// Q9: NESTED AGGREGATION — channel(s) with highest average views
+router.get('/requirement/top-channels', async (req, res) => {
+    const result = await appService.nestedAggregationTopChannels();
+    res.status(200).json({ success: true, data: result });
+});
+ 
+// Q10: DIVISION — viewers who subscribe to ALL channels
+router.get('/requirement/viewers-all-channels', async (req, res) => {
+    const result = await appService.divisionViewersAllStreamers();
+    res.status(200).json({ success: true, data: result });
+});
+
 module.exports = router;

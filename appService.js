@@ -644,6 +644,168 @@ async function fetchAllGenres() {
     }).catch(() => []);
 }
 
+// ----------------------------------------------------------
+// EDIT BY CAELAN HERE
+// THESE ARE QUERIES THAT SATISFY ALL REQUIREMENTS
+// ----------------------------------------------------------
+ 
+// This funtion cannot add new VOD when the mediaID has already exist
+async function insertVODWithValidation(mediaID, name, uploadDate, duration, genreName, uploadStreamer) {
+    return await withOracleDB(async (connection) => {
+        await connection.execute(
+            `INSERT INTO MediaNormalized (mediaID, name, uploadDate, duration)
+             VALUES (:mid, :n, TO_DATE(:ud, 'YYYY-MM-DD'), :d)`,
+            [mediaID, name, uploadDate, duration], { autoCommit: false }
+        );
+        await connection.execute(
+            `INSERT INTO VODs (mediaID, genreName, uploadStreamer)
+             VALUES (:mid, :g, :us)`,
+            [mediaID, genreName, uploadStreamer], { autoCommit: true }
+        );
+        return { success: true };
+    }).catch((err) => {
+        // By searching, Oracle FK violation messafe is 2291, PK violation is 1
+        if (err.errorNum === 2291) 
+            return { success: false, error: 'Foreign key value does not exist(check genre, streamer, or duration)' };
+        if (err.errorNum === 1) 
+            return { success: false, error: 'Media ID already exists' };
+        return { success: false, error: err.message };
+    });
+}
+ 
+ 
+// Q2: UPDATE (Livestream)
+const LivestreamAttributes = ['streamName', 'viewCount', 'duration', 'genreName'];
+ 
+async function updateLivestreamFlexible(streamID, updates) {
+    return await withOracleDB(async (connection) => {
+        const updateAttributes = [];
+        const binds = { streamID };
+        for (const attribute of LivestreamAttributes) {
+            if (updates[attribute] !== undefined) {
+                updateAttributes.push(`${attribute} = :${attribute}`);
+                binds[attribute] = updates[attribute];
+            }
+        }
+        if (updateAttributes.length === 0) return { success: false, error: 'No fields to update' };
+        const updateAttributesInSQL = updateAttributes.join(', ')
+        const sql = `UPDATE Livestream SET ${updateAttributesInSQL} WHERE streamID = :streamID`;
+        const result = await connection.execute(sql, binds, { autoCommit: true });
+        return result.rowsAffected > 0 ? { success: true } : { success: false, error: 'Stream does not exist' };
+    }).catch((err) => ({ success: false, error: err.message }));
+}
+ 
+ 
+// Q3: DELETE (ViewerNormalized) Satisfied above
+ 
+// Q4: SELECTION (Show) — 动态 AND/OR 条件组合
+const ShowAttributes = ['showID', 'showName', 'numberOfEpisodes', 'genreName'];
+const ShowOPS = ['=', '>', '<', '>=', '<=', '!=', 'LIKE'];
+ 
+async function selectShowsByCondition(conditions) {
+    return await withOracleDB(async (connection) => {
+        if (!conditions || conditions.length === 0) 
+            return (await connection.execute(`SELECT showID, showName, numberOfEpisodes, genreName FROM Show`)).rows;
+        let where = '';
+        let binds = {};
+        for (let i = 0; i < conditions.length; i++) {
+            const cond = conditions[i];
+            if (!ShowAttributes.includes(cond.attribute)) 
+                throw new Error('Invalid attribute');
+            if (!ShowOPS.includes(cond.operator)) 
+                throw new Error('Invalid operator');
+            const b = `v${i}`;
+            binds[b] = cond.value;
+            if(i === 0){
+                where += `${cond.attribute} ${cond.operator} :${b}`;
+                continue;
+            }
+            where += ` ${cond.connector} ${cond.attribute} ${cond.operator} :${b}`;
+        }
+        return (await connection.execute(`SELECT showID, showName, numberOfEpisodes, genreName FROM Show WHERE ${where}`, binds)).rows;
+    }).catch((err) => ({ success: false, error: err.message }));
+}
+ 
+ 
+// Q5: PROJECTION (Genre) 
+const GenreAttributes = ['genreName', 'genreSize', 'genreDescription'];
+ 
+async function projectGenre(selectedAttributes) {
+    return await withOracleDB(async (connection) => {
+        const atrs = selectedAttributes.filter(c => GenreAttributes.includes(c));
+        if (atrs.length === 0) throw new Error('No valid columns');
+        const sqlSection = atrs.join(', ');
+        const result = await connection.execute(`SELECT ${sqlSection} FROM Genre`);
+        return { columns: atrs, rows: result.rows };
+    }).catch(() => ({ columns: [], rows: [] }));
+}
+ 
+ 
+// Q6: JOIN (Subscribes ⨝ ViewerNormalized)
+async function joinSubscribersByChannel(channelName) {
+    return await withOracleDB(async (connection) => {
+        return (await connection.execute(
+            `SELECT s.username, v.tierFee
+             FROM Subscribes s JOIN ViewerNormalized v ON s.username = v.username
+             WHERE s.channelName = :channelName`, { channelName }
+        )).rows;
+    }).catch(() => []);
+}
+ 
+ 
+// Q7: GROUP BY — get genres' average views
+async function aggregateAvgViewsByGenre() {
+    return await withOracleDB(async (connection) => {
+        return (await connection.execute(
+            `SELECT genreName, AVG(viewCount)
+             FROM Livestream GROUP BY genreName`
+        )).rows;
+    }).catch(() => []);
+}
+ 
+ 
+// Q8: HAVING — get channels having less than 10 livestreams, which means it's a new channel
+async function aggregateChannelsHavingMultipleStreams() {
+    return await withOracleDB(async (connection) => {
+        return (await connection.execute(
+            `SELECT channelName, COUNT(*) AS streamCount
+             FROM Livestream GROUP BY channelName HAVING COUNT(*) < 10`
+        )).rows;
+    }).catch(() => []);
+}
+ 
+ 
+// Q9: NESTED AGGREGATION — get the channel and the views which is historical highest
+async function nestedAggregationTopChannels() {
+    return await withOracleDB(async (connection) => {
+        return (await connection.execute(
+            `SELECT channelName, AVG(viewCount)
+             FROM Livestream 
+             GROUP BY channelName
+             HAVING AVG(viewCount) >= ALL (
+                 SELECT AVG(viewCount) FROM Livestream GROUP BY channelName
+             )`
+        )).rows;
+    }).catch(() => []);
+}
+ 
+ 
+// Q10: DIVISION — find users who subscribes all channels
+async function divisionViewersAllStreamers() {
+    return await withOracleDB(async (connection) => {
+        return (await connection.execute(
+            `SELECT v.username FROM ViewerNormalized v
+             WHERE NOT EXISTS (
+                 SELECT l.channelName FROM LivestreamerNormalized l
+                 WHERE NOT EXISTS (
+                     SELECT s.channelName FROM Subscribes s
+                     WHERE s.username = v.username AND s.channelName = l.channelName
+                 )
+             )`
+        )).rows;
+    }).catch(() => []);
+}
+
 module.exports = {
     testOracleConnection,
     fetchDemotableFromDb,
