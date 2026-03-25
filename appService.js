@@ -664,7 +664,7 @@ async function insertVODWithValidation(mediaID, name, uploadDate, duration, genr
         );
         return { success: true };
     }).catch((err) => {
-        // By searching, Oracle FK violation messafe is 2291, PK violation is 1
+        // By searching, Oracle FK violation is 2291, PK violation is 1
         if (err.errorNum === 2291) 
             return { success: false, error: 'Foreign key value does not exist(check genre, streamer, or duration)' };
         if (err.errorNum === 1) 
@@ -677,7 +677,7 @@ async function insertVODWithValidation(mediaID, name, uploadDate, duration, genr
 // Q2: UPDATE (Livestream)
 const LivestreamAttributes = ['streamName', 'viewCount', 'duration', 'genreName'];
  
-async function updateLivestreamFlexible(streamID, updates) {
+async function updateLivestreamFlexiblely(streamID, updates) {
     return await withOracleDB(async (connection) => {
         const updateAttributes = [];
         const binds = { streamID };
@@ -688,7 +688,7 @@ async function updateLivestreamFlexible(streamID, updates) {
             }
         }
         if (updateAttributes.length === 0) return { success: false, error: 'No fields to update' };
-        const updateAttributesInSQL = updateAttributes.join(', ')
+        const updateAttributesInSQL = updateAttributes.join(', ');
         const sql = `UPDATE Livestream SET ${updateAttributesInSQL} WHERE streamID = :streamID`;
         const result = await connection.execute(sql, binds, { autoCommit: true });
         return result.rowsAffected > 0 ? { success: true } : { success: false, error: 'Stream does not exist' };
@@ -698,11 +698,11 @@ async function updateLivestreamFlexible(streamID, updates) {
  
 // Q3: DELETE (ViewerNormalized) Satisfied above
  
-// Q4: SELECTION (Show) — 动态 AND/OR 条件组合
+// Q4: SELECTION (Show) -- append the AND/OR and  and conditional from the input
 const ShowAttributes = ['showID', 'showName', 'numberOfEpisodes', 'genreName'];
 const ShowOPS = ['=', '>', '<', '>=', '<=', '!=', 'LIKE'];
  
-async function selectShowsByCondition(conditions) {
+async function selectShowsByCondition(conditions) { //condition = {attribute: ShowAttributes, operator: ShowOPS, value: num/varchar}
     return await withOracleDB(async (connection) => {
         if (!conditions || conditions.length === 0) 
             return (await connection.execute(`SELECT showID, showName, numberOfEpisodes, genreName FROM Show`)).rows;
@@ -711,9 +711,9 @@ async function selectShowsByCondition(conditions) {
         for (let i = 0; i < conditions.length; i++) {
             const cond = conditions[i];
             if (!ShowAttributes.includes(cond.attribute)) 
-                throw new Error('Invalid attribute');
+                throw new Error('invalid attribute');
             if (!ShowOPS.includes(cond.operator)) 
-                throw new Error('Invalid operator');
+                throw new Error('invalid operator');
             const b = `v${i}`;
             binds[b] = cond.value;
             if(i === 0){
@@ -741,7 +741,7 @@ async function projectGenre(selectedAttributes) {
 }
  
  
-// Q6: JOIN (Subscribes ⨝ ViewerNormalized)
+// Q6: JOIN (Subscribes join ViewerNormalized)
 async function joinSubscribersByChannel(channelName) {
     return await withOracleDB(async (connection) => {
         return (await connection.execute(
@@ -768,7 +768,7 @@ async function aggregateAvgViewsByGenre() {
 async function aggregateChannelsHavingMultipleStreams() {
     return await withOracleDB(async (connection) => {
         return (await connection.execute(
-            `SELECT channelName, COUNT(*) AS streamCount
+            `SELECT channelName, COUNT(*)
              FROM Livestream GROUP BY channelName HAVING COUNT(*) < 10`
         )).rows;
     }).catch(() => []);
@@ -807,6 +807,16 @@ async function divisionViewersAllStreamers() {
 }
 
 module.exports = {
+    // I add the 10 required queries here:
+    insertVODWithValidation,
+    aggregateChannelsHavingMultipleStreams,
+    divisionViewersAllStreamers,
+    nestedAggregationTopChannels,
+    selectShowsByCondition,
+    projectGenre,
+    updateLivestreamFlexiblely,
+    joinSubscribersByChannel,
+    // ----------------------------------------------
     testOracleConnection,
     fetchDemotableFromDb,
     initiateDemotable, 
