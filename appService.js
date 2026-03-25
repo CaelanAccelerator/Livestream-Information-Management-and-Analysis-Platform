@@ -816,6 +816,7 @@ module.exports = {
     projectGenre,
     updateLivestreamFlexiblely,
     joinSubscribersByChannel,
+    aggregateAvgViewsByGenre,
     // ----------------------------------------------
     testOracleConnection,
     fetchDemotableFromDb,
