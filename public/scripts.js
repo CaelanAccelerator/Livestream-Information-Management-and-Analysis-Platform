@@ -172,7 +172,6 @@ window.onload = function() {
 function fetchTableData() {
     fetchAndDisplayUsers();
 }
-<<<<<<< HEAD
 
 
 
@@ -218,5 +217,3 @@ function fetchTableData() {
 
 
 
-=======
->>>>>>> 2ea9753bdc7cf5fb7bfd60a35cf937dc0b0ada0b
