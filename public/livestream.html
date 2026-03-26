@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>StreamApp - Livestream</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="navbar.css">
+    <link rel="stylesheet" href="livestream.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-left">
+            <a href="home.html" id="nav-home">Home</a>
+            <a href="livestream.html" id="nav-livestream" class="active">Livestream</a>
+            <a href="vod.html" id="nav-vod">VODs</a>
+            <a href="movies.html" id="nav-movies">Movies & TV</a>
+        </div>
+        <div class="nav-right">
+            <span class="nav-username-display" id="nav-usernameDisplay"></span>
+            <button onclick="logout()" class="nav-logout-btn">Logout</button>
+        </div>
+    </nav>
+
+    <div class="livestream-container">
+        <!-- Video Section -->
+        <div class="video-section">
+            <div class="video-placeholder" id="videoPlaceholder">
+                <div id="videoStatus">Select a stream to watch</div>
+                <video id="videoPlayer" style="display: none; width: 100%; height: 100%;"></video>
+            </div>
+            
+            <div class="stream-controls">
+                <select id="streamSelect" class="stream-select">
+                    <option value="">-- Select a Stream --</option>
+                </select>
+                <button id="joinStreamBtn" class="btn btn-primary">Join Stream</button>
+                <button id="createStreamBtn" class="btn btn-secondary">Create New Stream</button>
+                <button id="refreshStreamsBtn" class="btn btn-secondary">Refresh</button>
+            </div>
+
+            <div id="broadcasterPanel" class="broadcaster-panel" style="display: none;">
+                <h4>Broadcaster Controls</h4>
+                <p>You are the broadcaster for: <strong id="currentStreamName"></strong></p>
+                <button id="endStreamBtn" class="btn btn-danger">End Stream</button>
+            </div>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="chat-section">
+            <div class="chat-header">
+                <h3>Chat Room</h3>
+                <div id="chatStatus" style="font-size: 12px; color: white;">Not in a stream</div>
+            </div>
+            <div id="chatMessages" class="chat-messages">
+                <div class="status-message">Join a stream to start chatting</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" class="chat-input" placeholder="Type a message..." disabled>
+                <button id="sendMessageBtn" class="chat-send-btn" disabled>Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="verifyAuth.js" defer></script>
+    <script src="navbar.js" defer></script>
+    <script src="livestream.js" defer></script>
+</body>
+</html>
