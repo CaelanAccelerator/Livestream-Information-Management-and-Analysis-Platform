@@ -575,6 +575,7 @@ router.get('/requirement/division', async (req, res) => {
     res.status(200).json({ success: true, data: result });
 });
 
+<<<<<<< HEAD
 
 
 
@@ -660,4 +661,6 @@ router.get('/tiers', async (req, res) => {
 
 
 
+=======
+>>>>>>> 2ea9753bdc7cf5fb7bfd60a35cf937dc0b0ada0b
 module.exports = router;

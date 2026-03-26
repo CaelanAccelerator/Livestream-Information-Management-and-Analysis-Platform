@@ -1,4 +1,5 @@
 const oracledb = require('oracledb');
+<<<<<<< HEAD
 require('dotenv').config();
 
 
@@ -7,17 +8,34 @@ const dbConfig = {
     user: process.env.ORACLE_USER,
     password: process.env.ORACLE_PASS,
     connectString: `${process.env.ORACLE_HOST}:${process.env.ORACLE_PORT}/${process.env.ORACLE_DBNAME}`,
+=======
+const loadEnvFile = require('./utils/envUtil');
+
+const envVariables = loadEnvFile('./.env');
+
+// Database configuration setup. Ensure your .env file has the required database credentials.
+const dbConfig = {
+    user: envVariables.ORACLE_USER,
+    password: envVariables.ORACLE_PASS,
+    connectString: `${envVariables.ORACLE_HOST}:${envVariables.ORACLE_PORT}/${envVariables.ORACLE_DBNAME}`,
+>>>>>>> 2ea9753bdc7cf5fb7bfd60a35cf937dc0b0ada0b
     poolMin: 1,
     poolMax: 3,
     poolIncrement: 1,
     poolTimeout: 60
 };
 
+<<<<<<< HEAD
 
 // initialize connection pool
 async function initializeConnectionPool() {
     try {
         oracledb.initOracleClient({ libDir: process.env.ORACLE_DIR })
+=======
+// initialize connection pool
+async function initializeConnectionPool() {
+    try {
+>>>>>>> 2ea9753bdc7cf5fb7bfd60a35cf937dc0b0ada0b
         await oracledb.createPool(dbConfig);
         console.log('Connection pool started');
     } catch (err) {
@@ -807,6 +825,7 @@ async function divisionViewersAllStreamers() {
     }).catch(() => []);
 }
 
+<<<<<<< HEAD
 
 
 
@@ -892,6 +911,8 @@ async function fetchAllTiers() {
 
 
 
+=======
+>>>>>>> 2ea9753bdc7cf5fb7bfd60a35cf937dc0b0ada0b
 module.exports = {
     // I add the 10 required queries here:
     insertVODWithValidation,
@@ -961,6 +982,7 @@ module.exports = {
     insertModerator,
     deleteModerator,
     // genres
+<<<<<<< HEAD
     fetchAllGenres,
 
 
@@ -977,4 +999,7 @@ module.exports = {
 
 
     fetchAllTiers
+=======
+    fetchAllGenres
+>>>>>>> 2ea9753bdc7cf5fb7bfd60a35cf937dc0b0ada0b
 }
