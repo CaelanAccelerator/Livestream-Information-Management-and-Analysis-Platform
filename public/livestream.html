@@ -11,10 +11,14 @@
 <body>
     <nav>
         <div class="nav-left">
+            <!-- Viewer links -->
             <a href="home.html" id="nav-home">Home</a>
             <a href="livestream.html" id="nav-livestream" class="active">Livestream</a>
             <a href="vod.html" id="nav-vod">VODs</a>
             <a href="movies.html" id="nav-movies">Movies & TV</a>
+            
+            <!-- Streamer links -->
+            <a href="livestreamer.html" id="nav-streamer-dashboard" style="display: none;">Streamer Dashboard</a>
         </div>
         <div class="nav-right">
             <span class="nav-username-display" id="nav-usernameDisplay"></span>
@@ -25,19 +29,15 @@
     <div class="livestream-container">
         <!-- Video Section -->
         <div class="video-section">
-            <div class="video-placeholder" id="videoPlaceholder">
+            <div id="videoPlaceholder" class="video-placeholder">
                 <div id="videoStatus">Select a stream to watch</div>
-                <video id="videoPlayer" style="display: none; width: 100%; height: 100%;"></video>
+                <video id="localVideo" autoplay muted playsinline style="display: none; width: 100%; height: 100%;"></video>
+                <video id="remoteVideo" autoplay playsinline style="display: none; width: 100%; height: 100%;"></video>
             </div>
             
-            <div class="stream-controls">
-                <select id="streamSelect" class="stream-select">
-                    <option value="">-- Select a Stream --</option>
-                </select>
-                <button id="joinStreamBtn" class="btn btn-primary">Join Stream</button>
-                <button id="createStreamBtn" class="btn btn-secondary">Create New Stream</button>
-                <button id="refreshStreamsBtn" class="btn btn-secondary">Refresh</button>
-            </div>
+            <div id="streamStatus" style="color: white; text-align: center; padding: 10px;">Stream offline</div>
+            
+            <div id="genreContainer" class="genre-container"></div>
 
             <div id="broadcasterPanel" class="broadcaster-panel" style="display: none;">
                 <h4>Broadcaster Controls</h4>
@@ -64,6 +64,13 @@
 
     <script src="verifyAuth.js" defer></script>
     <script src="navbar.js" defer></script>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/simple-peer@9.11.0/simplepeer.min.js"></script>
+    <script src="streaming.js"></script>
+
     <script src="livestream.js" defer></script>
+
+
 </body>
 </html>

@@ -379,12 +379,44 @@ INSERT INTO Livestream VALUES (2, 'testLivestream2', 'testLivestreamerNormalized
 INSERT INTO Livestream VALUES (3, 'testLivestream3', 'testLivestreamerNormalized3', 300, 30, 'testGenre3');
 INSERT INTO Livestream VALUES (4, 'testLivestream4', 'testLivestreamerNormalized4', 400, 40, 'testGenre4');
 INSERT INTO Livestream VALUES (5, 'testLivestream5', 'testLivestreamerNormalized5', 500, 50, 'testGenre5');
+-- add to demostrate the Q7 better
+INSERT INTO Livestream VALUES (6,  'testLivestream6',  'testLivestreamerNormalized1', 150,  25, 'testGenre2');
+INSERT INTO Livestream VALUES (7,  'testLivestream7',  'testLivestreamerNormalized1', 250,  40, 'testGenre1');
+INSERT INTO Livestream VALUES (8,  'testLivestream8',  'testLivestreamerNormalized1',  50,  15, 'testGenre3');
+INSERT INTO Livestream VALUES (9,  'testLivestream9',  'testLivestreamerNormalized2', 350,  35, 'testGenre1');
+INSERT INTO Livestream VALUES (10, 'testLivestream10', 'testLivestreamerNormalized2', 180,  20, 'testGenre2');
+INSERT INTO Livestream VALUES (11, 'testLivestream11', 'testLivestreamerNormalized3', 420,  45, 'testGenre3');
+INSERT INTO Livestream VALUES (12, 'testLivestream12', 'testLivestreamerNormalized3',  80,  10, 'testGenre1');
+INSERT INTO Livestream VALUES (13, 'testLivestream13', 'testLivestreamerNormalized3', 600,  60, 'testGenre5');
+INSERT INTO Livestream VALUES (14, 'testLivestream14', 'testLivestreamerNormalized3',  90,  30, 'testGenre2');
+INSERT INTO Livestream VALUES (15, 'testLivestream15', 'testLivestreamerNormalized4', 500,  55, 'testGenre4');
+INSERT INTO Livestream VALUES (16, 'testLivestream16', 'testLivestreamerNormalized5', 700,  50, 'testGenre5');
+INSERT INTO Livestream VALUES (17, 'testLivestream17', 'testLivestreamerNormalized5', 120,  30, 'testGenre1');
+INSERT INTO Livestream VALUES (18, 'testLivestream18', 'testLivestreamerNormalized5', 800,  40, 'testGenre3');
+INSERT INTO Livestream VALUES (19, 'testLivestream19', 'testLivestreamerNormalized5', 950,  35, 'testGenre2');
+INSERT INTO Livestream VALUES (20, 'testLivestream20', 'testLivestreamerNormalized5', 300,  25, 'testGenre4');
  
 INSERT INTO ChatRoom VALUES (1, 'testChatRoom1', DATE '2024-01-01', 1);
 INSERT INTO ChatRoom VALUES (2, 'testChatRoom2', DATE '2024-01-02', 2);
 INSERT INTO ChatRoom VALUES (3, 'testChatRoom3', DATE '2024-01-03', 3);
 INSERT INTO ChatRoom VALUES (4, 'testChatRoom4', DATE '2024-01-04', 4);
 INSERT INTO ChatRoom VALUES (5, 'testChatRoom5', DATE '2024-01-05', 5);
+
+INSERT INTO ChatRoom VALUES (6, 'testChatRoom6', DATE '2024-01-06', 6);
+INSERT INTO ChatRoom VALUES (7, 'testChatRoom7', DATE '2024-01-07', 7);
+INSERT INTO ChatRoom VALUES (8, 'testChatRoom8', DATE '2024-01-08', 8);
+INSERT INTO ChatRoom VALUES (9, 'testChatRoom9', DATE '2024-01-09', 9); 
+INSERT INTO ChatRoom VALUES (10, 'testChatRoom10', DATE '2024-01-10', 10);
+INSERT INTO ChatRoom VALUES (11, 'testChatRoom11', DATE '2024-01-11', 11);
+INSERT INTO ChatRoom VALUES (12, 'testChatRoom12', DATE '2024-01-12', 12);
+INSERT INTO ChatRoom VALUES (13, 'testChatRoom13', DATE '2024-01-13', 13);
+INSERT INTO ChatRoom VALUES (14, 'testChatRoom14', DATE '2024-01-14', 14); 
+INSERT INTO ChatRoom VALUES (15, 'testChatRoom15', DATE '2024-01-15', 15);
+INSERT INTO ChatRoom VALUES (16, 'testChatRoom16', DATE '2024-01-16', 16);
+INSERT INTO ChatRoom VALUES (17, 'testChatRoom17', DATE '2024-01-17', 17);
+INSERT INTO ChatRoom VALUES (18, 'testChatRoom18', DATE '2024-01-18', 18);
+INSERT INTO ChatRoom VALUES (19, 'testChatRoom19', DATE '2024-01-19', 19);
+INSERT INTO ChatRoom VALUES (20, 'testChatRoom20', DATE '2024-01-20', 20);
  
 INSERT INTO Message VALUES (TIMESTAMP '2024-01-01 10:00:00', 'testMessage1', 'testViewerNormalized1');
 INSERT INTO Message VALUES (TIMESTAMP '2024-01-01 10:01:00', 'testMessage2', 'testViewerNormalized2');
@@ -410,22 +442,7 @@ INSERT INTO Subscribes VALUES ('testViewerNormalized3', 'testLivestreamerNormali
 INSERT INTO Subscribes VALUES ('testViewerNormalized4', 'testLivestreamerNormalized4');
 INSERT INTO Subscribes VALUES ('testViewerNormalized5', 'testLivestreamerNormalized5');
  
--- add to demostrate the Q7 better
-INSERT INTO Livestream VALUES (6,  'testLivestream6',  'testLivestreamerNormalized1', 150,  25, 'testGenre2');
-INSERT INTO Livestream VALUES (7,  'testLivestream7',  'testLivestreamerNormalized1', 250,  40, 'testGenre1');
-INSERT INTO Livestream VALUES (8,  'testLivestream8',  'testLivestreamerNormalized1',  50,  15, 'testGenre3');
-INSERT INTO Livestream VALUES (9,  'testLivestream9',  'testLivestreamerNormalized2', 350,  35, 'testGenre1');
-INSERT INTO Livestream VALUES (10, 'testLivestream10', 'testLivestreamerNormalized2', 180,  20, 'testGenre2');
-INSERT INTO Livestream VALUES (11, 'testLivestream11', 'testLivestreamerNormalized3', 420,  45, 'testGenre3');
-INSERT INTO Livestream VALUES (12, 'testLivestream12', 'testLivestreamerNormalized3',  80,  10, 'testGenre1');
-INSERT INTO Livestream VALUES (13, 'testLivestream13', 'testLivestreamerNormalized3', 600,  60, 'testGenre5');
-INSERT INTO Livestream VALUES (14, 'testLivestream14', 'testLivestreamerNormalized3',  90,  30, 'testGenre2');
-INSERT INTO Livestream VALUES (15, 'testLivestream15', 'testLivestreamerNormalized4', 500,  55, 'testGenre4');
-INSERT INTO Livestream VALUES (16, 'testLivestream16', 'testLivestreamerNormalized5', 700,  50, 'testGenre5');
-INSERT INTO Livestream VALUES (17, 'testLivestream17', 'testLivestreamerNormalized5', 120,  30, 'testGenre1');
-INSERT INTO Livestream VALUES (18, 'testLivestream18', 'testLivestreamerNormalized5', 800,  40, 'testGenre3');
-INSERT INTO Livestream VALUES (19, 'testLivestream19', 'testLivestreamerNormalized5', 950,  35, 'testGenre2');
-INSERT INTO Livestream VALUES (20, 'testLivestream20', 'testLivestreamerNormalized5', 300,  25, 'testGenre4');
+
  
 --add to show division
 INSERT INTO Subscribes VALUES ('testViewerNormalized1', 'testLivestreamerNormalized2');

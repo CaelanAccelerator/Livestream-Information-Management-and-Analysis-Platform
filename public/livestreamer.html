@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>StreamApp - Streamer Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="navbar.css">
+    <link rel="stylesheet" href="livestreamer.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-left">
+            <a href="home.html" id="nav-home">Home</a>
+            <a href="livestream.html" id="nav-livestream">Livestream</a>
+            <a href="vod.html" id="nav-vod">VODs</a>
+            <a href="movies.html" id="nav-movies">Movies & TV</a>
+            <a href="livestreamer.html" id="nav-streamer-dashboard" class="active">Streamer Dashboard</a>
+        </div>
+        <div class="nav-right">
+            <span class="nav-username-display" id="nav-usernameDisplay"></span>
+            <button onclick="logout()" class="nav-logout-btn">Logout</button>
+        </div>
+    </nav>
+
+    <div class="streamer-container">
+        <!-- Left Panel: Stream Management -->
+        <div class="streamer-left-panel">
+            <div class="streamer-header">
+                <h2>Streamer Dashboard</h2>
+                <p>Welcome, <span id="streamerName"></span>!</p>
+            </div>
+            
+            <div class="create-stream-section">
+                <h3>Create New Stream</h3>
+                <select id="streamGenreSelect" class="genre-select">
+                    <option value="">Select Genre</option>
+                </select>
+                <button id="createStreamBtn" class="btn btn-primary">Create Stream</button>
+            </div>
+
+            <div class="my-streams-section">
+                <h3>My Streams</h3>
+                <div id="myStreamsList" class="streams-list">
+                    <p class="status-message">Loading your streams...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Broadcast Studio -->
+        <div class="streamer-right-panel">
+            <div class="broadcast-studio">
+                <h3>Broadcast Studio</h3>
+                <div id="broadcastStatus" class="broadcast-status">Not broadcasting</div>
+                
+                <div class="video-preview">
+                    <video id="localVideo" autoplay muted playsinline style="width: 100%; border-radius: 8px;"></video>
+                    <div id="videoPlaceholder" class="video-placeholder" style="display: none;">
+                        No active broadcast
+                    </div>
+                </div>
+
+                <div class="broadcast-controls">
+                    <button id="startBroadcastBtn" class="btn btn-success" style="display: none;">Go Live</button>
+                    <button id="stopBroadcastBtn" class="btn btn-danger" style="display: none;">Stop Broadcast</button>
+                </div>
+
+                <div class="stream-info" style="display: none;" id="activeStreamInfo">
+                    <p><strong>Currently Streaming:</strong> <span id="activeStreamName"></span></p>
+                    <p><strong>Viewers:</strong> <span id="viewerCount">0</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="verifyAuth.js" defer></script>
+    <script src="navbar.js" defer></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/simple-peer@9.11.0/simplepeer.min.js"></script>
+    <script src="streaming.js"></script>
+    <script src="livestreamer.js" defer></script>
+</body>
+</html>

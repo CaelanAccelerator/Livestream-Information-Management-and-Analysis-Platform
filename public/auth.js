@@ -1,6 +1,3 @@
-// JS for login/signup page
-
-
 // Function to populate the subscription tiers dropdown
 async function populateTiers() {
     const tierDropdown = document.getElementById('regTier');
@@ -11,7 +8,7 @@ async function populateTiers() {
         const result = await response.json();
 
         if (result.success && result.data) {
-            tierDropdown.innerHTML = ''; // Remove "Loading..." or default option
+            tierDropdown.innerHTML = ''; // Remove "Loading..."
 
             result.data.forEach(tier => {
                 const option = document.createElement('option');
@@ -30,7 +27,7 @@ async function populateTiers() {
     }
 }
 
-// Signup form handler
+// Signup form handler (Viewer)
 document.getElementById('signupForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const username = document.getElementById('regUser').value;
@@ -70,7 +67,7 @@ document.getElementById('signupForm')?.addEventListener('submit', async (e) => {
     }
 });
 
-// Login form handler
+// Login form handler (Viewer)
 document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const username = document.getElementById('loginUser').value;
@@ -87,6 +84,7 @@ document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
     
     if (result.success) {
         localStorage.setItem('currentUser', username);
+        localStorage.setItem('userRole', 'viewer');
         msgDiv.style.color = "green";
         msgDiv.textContent = "Login successful! Redirecting...";
         setTimeout(() => {
@@ -98,5 +96,63 @@ document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
     }
 });
 
-// Call this when the page loads
+// ========== LIVESTREAMER FUNCTIONS (Minimum viable implementation right now) ==========
+
+// Check if channel exists for login
+async function checkChannelExists(channelName) {
+    try {
+        const response = await fetch(`/livestreamers/${encodeURIComponent(channelName)}`);
+        const result = await response.json();
+        return result.success === true;
+    } catch (error) {
+        console.error("Failed to check channel:", error);
+        return false;
+    }
+}
+
+// Livestreamer login handler
+document.getElementById('streamerLoginForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const channelName = document.getElementById('streamerLoginUser').value;
+    const password = document.getElementById('streamerLoginPass').value; // Not validated yet
+
+    const msgDiv = document.getElementById('streamerLoginMessage');
+    
+    // Check if channel exists in database
+    const channelExists = await checkChannelExists(channelName);
+    
+    if (channelExists) {
+        localStorage.setItem('currentUser', channelName);
+        localStorage.setItem('userRole', 'livestreamer');
+        msgDiv.style.color = "green";
+        msgDiv.textContent = "Login successful! Redirecting...";
+        setTimeout(() => {
+            window.location.href = 'livestreamer.html';
+        }, 100);
+    } else {
+        msgDiv.style.color = "red";
+        msgDiv.textContent = "Login failed: Channel name does not exist";
+    }
+});
+
+// Livestreamer signup handler
+document.getElementById('streamerSignupForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const channelName = document.getElementById('streamerRegUser').value;
+    const password = document.getElementById('streamerRegPass').value;
+    const timezone = document.getElementById('streamerTimezone').value;
+
+    const msgDiv = document.getElementById('streamerSignupMessage');
+    
+    // For now, just show a message that it's coming soon
+    msgDiv.style.color = "orange";
+    msgDiv.textContent = "Channel creation is coming soon! For now, use existing channels from the database.";
+    
+    // Clear form
+    document.getElementById('streamerRegUser').value = '';
+    document.getElementById('streamerRegPass').value = '';
+    document.getElementById('streamerTimezone').value = '';
+});
+
+// Call when the page loads
 window.addEventListener('DOMContentLoaded', populateTiers);

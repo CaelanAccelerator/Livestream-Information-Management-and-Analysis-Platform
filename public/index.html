@@ -3,55 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <title>StreamApp - Login</title>
-
     <link rel="stylesheet" href="auth.css">
 </head>
 <body>
-    <div class="auth-container">
-
-
+    <div class="auth-container dual">
+        <!-- Viewer Panel -->
         <div class="auth-box">
-
-            <h2>Login</h2>
-
+            <h2>Viewer</h2>
             <form id="loginForm">
                 <input type="text" id="loginUser" placeholder="Username" required>
                 <input type="password" id="loginPass" placeholder="Password" required>
                 <button type="submit" class="auth-btn">Login</button>
             </form>
-
             <div id="loginMessage" class="auth-message"></div>
 
+            <div class="auth-divider"><span>or</span></div>
 
-
-
-            <div class="auth-divider">
-                <span>or</span>
-            </div>
-
-
-
-            <h2>Sign Up</h2>
-
+            <h3>Sign Up</h3>
             <form id="signupForm">
                 <input type="text" id="regUser" placeholder="Choose Username" required>
                 <input type="password" id="regPass" placeholder="Choose Password" required>
-                
                 <label for="regTier" class="tier-label">Select Subscription Tier:</label>
                 <select id="regTier" required>
                     <option value="" disabled selected>Loading tiers...</option>
                 </select>
-                
-                <button type="submit" class="auth-btn">Register</button>
+                <button type="submit" class="auth-btn">Register as Viewer</button>
             </form>
-
             <div id="signupMessage" class="auth-message"></div>
-
         </div>
 
+        <!-- Livestreamer Panel -->
+        <div class="auth-box">
+            <h2>Livestreamer</h2>
+            <form id="streamerLoginForm">
+                <input type="text" id="streamerLoginUser" placeholder="Channel Name" required>
+                <input type="password" id="streamerLoginPass" placeholder="Password" required>
+                <button type="submit" class="auth-btn">Login</button>
+            </form>
+            <div id="streamerLoginMessage" class="auth-message"></div>
 
+            <div class="auth-divider"><span>or</span></div>
+
+            <h3>Create Channel</h3>
+            <form id="streamerSignupForm">
+                <input type="text" id="streamerRegUser" placeholder="Channel Name" required>
+                <input type="password" id="streamerRegPass" placeholder="Choose Password" required>
+                <input type="text" id="streamerTimezone" placeholder="Timezone (e.g., America/New_York)" required>
+                <button type="submit" class="auth-btn">Create Channel</button>
+            </form>
+            <div id="streamerSignupMessage" class="auth-message"></div>
+        </div>
     </div>
-    <script src="scripts.js" defer></script>
+
     <script src="auth.js" defer></script>
 </body>
 </html>

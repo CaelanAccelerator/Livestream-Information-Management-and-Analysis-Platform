@@ -639,7 +639,7 @@ async function deleteModerator(moderatorUsername, streamID) {
 async function fetchAllGenres() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT genreName, genreSize, genreDescription FROM Genre`
+            `SELECT genreName, genreSize, genreDescription FROM Genre ORDER BY genreSize DESC`
         );
         return result.rows;
     }).catch(() => []);

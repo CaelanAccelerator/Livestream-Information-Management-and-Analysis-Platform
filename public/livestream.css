@@ -1,17 +1,11 @@
-
-
 /* Livestream styles */
 .livestream-container {
     display: flex;
     gap: 20px;
     padding: 20px;
-    height: calc(100vh - 90px);
-    /* max-width: 1400px; */
-    /* margin: 0 auto; */
     background: linear-gradient(135deg, black 0%, purple 100%);
+    min-height: calc(100vh - 90px);
 }
-
-
 
 /* Video Section */
 .video-section {
@@ -31,21 +25,6 @@
     border: 2px solid purple;
 }
 
-.stream-controls {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-}
-
-.stream-select {
-    flex: 2;
-    padding: 10px;
-    border: 2px solid black;
-    border-radius: 4px;
-    font-size: 16px;
-}
-
 .btn {
     padding: 10px 20px;
     border: 2px solid purple;
@@ -55,16 +34,6 @@
     transition: background-color 0.3s;
 }
 
-.btn-primary {
-    background-color: teal;
-    color: white;
-}
-
-.btn-primary:hover {
-    background-color: cyan;
-    color: black;
-}
-
 .btn-danger {
     background-color: #f44336;
     color: white;
@@ -72,16 +41,6 @@
 
 .btn-danger:hover {
     background-color: #da190b;
-}
-
-.btn-secondary {
-    background-color: black;
-    color: white;
-}
-
-.btn-secondary:hover {
-    background-color: white;
-    color: black;
 }
 
 .broadcaster-panel {
@@ -122,24 +81,17 @@
     flex-direction: column;
     gap: 10px;
     background-color: black;
-
 }
 
 .message {
     padding: 8px 12px;
     border-radius: 8px;
     background-color: white;
-    /* position: relative; */
 }
 
 .message-own {
-    background-color: white;
+    background-color: #e3f2fd;
     align-self: flex-end;
-}
-
-.message-moderator {
-    background-color: white;
-    border-left: 3px solid orange;
 }
 
 .message-header {
@@ -151,27 +103,14 @@
 
 .message-username {
     font-weight: bold;
-    /* color: white; */
 }
 
 .message-time {
-    color: white;
+    color: #666;
 }
 
 .message-content {
     font-size: 14px;
-}
-
-.delete-btn {
-    color: red;
-    cursor: pointer;
-    margin-left: 10px;
-    font-size: 12px;
-    display: none;
-}
-
-.message:hover .delete-btn {
-    display: inline;
 }
 
 .chat-input-area {
@@ -206,7 +145,7 @@
 }
 
 .chat-send-btn:disabled {
-    background-color: white;
+    background-color: gray;
     cursor: not-allowed;
 }
 
@@ -217,10 +156,69 @@
     font-style: italic;
 }
 
-.loading {
-    text-align: center;
-    padding: 20px;
+/* Genre & Stream Cards */
+.genre-row {
+    margin-bottom: 30px;
+}
+
+.genre-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 10px;
+    color: white;
+}
+
+.create-stream-mini-btn {
+    background: teal;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.stream-shelf {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    padding: 10px 0;
+}
+
+.stream-card {
+    flex: 0 0 200px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.stream-card:hover {
+    transform: scale(1.05);
+}
+
+.stream-card-box {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: black;
+    border: 2px solid purple;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: gray;
+    font-size: 40px;
+}
+
+.stream-card-name {
+    margin-top: 5px;
+    color: white;
+    font-size: 14px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Responsive */
@@ -231,4 +229,82 @@
     .chat-section {
         height: 400px;
     }
+}
+
+
+
+/* Video streaming styles */
+#localVideo, #remoteVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.btn-primary {
+    background-color: #4CAF50;
+    color: white;
+    margin-top: 10px;
+}
+
+.btn-primary:hover {
+    background-color: #45a049;
+}
+
+#streamStatus {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#remoteVideo, #localVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: black;
+}
+
+.video-placeholder {
+    position: relative;
+    background-color: black;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 2px solid purple;
+    overflow: hidden;
+}
+
+#remoteVideo, #localVideo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
