@@ -144,7 +144,7 @@ async function loadMyStreams() {
                 streamItem.innerHTML = `
                     <strong>${escapeHtml(stream[1])}</strong><br>
                     <small>Views: ${stream[2]} | Duration: ${stream[3]} min</small>
-                    ${isBroadcasting && currentBroadcastStreamID === stream[0] ? '<span style="color: #4CAF50;"> LIVE</span>' : ''}
+                    ${isBroadcasting && currentBroadcastStreamID === stream[0] ? '<span style="color: green;"> LIVE</span>' : ''}
                 `;
                 streamItem.onclick = (e) => selectStream(stream[0], stream[1], e);
                 myStreamsList.appendChild(streamItem);

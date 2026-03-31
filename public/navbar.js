@@ -1,6 +1,3 @@
-// const userRole = localStorage.getItem('userRole');
-// const currentUser = localStorage.getItem('currentUser');
-
 // Update username display
 const displayElement = document.getElementById('nav-usernameDisplay');
 if (displayElement) {
@@ -12,7 +9,7 @@ if (displayElement) {
 }
 
 // Show/hide navbar links based on role
-const viewerLinks = ['nav-home', 'nav-livestream', 'nav-vod', 'nav-movies'];
+const viewerLinks = ['nav-home', 'nav-livestream', 'nav-vod', 'nav-movies', 'nav-analytics'];
 const streamerLinks = ['nav-streamer-dashboard'];
 
 if (userRole === 'livestreamer') {
@@ -38,6 +35,10 @@ if (userRole === 'livestreamer') {
         if (link) link.style.display = 'none';
     });
 }
+
+
+
+
 
 function logout() {
     localStorage.removeItem('currentUser');

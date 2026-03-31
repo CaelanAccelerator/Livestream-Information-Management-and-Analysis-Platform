@@ -6,6 +6,7 @@
     
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="navbar.css">
+    <link rel="stylesheet" href="movies.css">
 </head>
 <body>
     <nav>
@@ -14,6 +15,7 @@
             <a href="livestream.html" id="nav-livestream">Livestream</a>
             <a href="vod.html" id="nav-vod">VODs</a>
             <a href="movies.html" id="nav-movies" class="active">Movies & TV</a>
+            <a href="analytics.html" id="nav-analytics">Analytics</a>
             <a href="livestreamer.html" id="nav-streamer-dashboard">Streamer Dashboard</a>
         </div>
         <div class="nav-right">
@@ -22,16 +24,26 @@
         </div>
     </nav>
 
-    <div class="container">
-        <div class="under-construction">
-            <h1>Movies & TV Page</h1>
-            <p>Under Construction</p>
+    <div class="movies-container">
+        <!-- Tabs -->
+        <div class="media-tabs">
+            <button class="tab-btn active" data-tab="movies">Movies</button>
+            <button class="tab-btn" data-tab="shows">TV Shows</button>
+        </div>
+
+        <!-- Movies Section -->
+        <div id="movies-tab" class="media-tab active">
+            <div class="genre-container" id="movies-container"></div>
+        </div>
+
+        <!-- TV Shows Section -->
+        <div id="shows-tab" class="media-tab">
+            <div class="genre-container" id="shows-container"></div>
         </div>
     </div>
 
     <script src="verifyAuth.js" defer></script>
     <script src="navbar.js" defer></script>
-
-    
+    <script src="movies.js" defer></script>
 </body>
 </html>

@@ -110,6 +110,7 @@ body {
 
 .btn-teal:hover {
     background-color: cyan;
+    color: black;
 }
 
 .my-streams-section {

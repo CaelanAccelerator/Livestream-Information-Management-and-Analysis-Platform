@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>StreamApp - Analytics</title>
+    
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="navbar.css">
+    <link rel="stylesheet" href="analytics.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <nav>
+        <div class="nav-left">
+            <a href="home.html" id="nav-home">Home</a>
+            <a href="livestream.html" id="nav-livestream">Livestream</a>
+            <a href="vod.html" id="nav-vod">VODs</a>
+            <a href="movies.html" id="nav-movies">Movies & TV</a>
+            <a href="analytics.html" id="nav-analytics" class="active">Analytics</a>
+            <a href="livestreamer.html" id="nav-streamer-dashboard">Streamer Dashboard</a>
+        </div>
+        <div class="nav-right">
+            <span class="nav-username-display" id="nav-usernameDisplay"></span>
+            <button onclick="logout()" class="nav-logout-btn">Logout</button>
+        </div>
+    </nav>
+
+    <div class="analytics-container">
+        <div class="analytics-header">
+            <h1>Platform Analytics</h1>
+            <p>Insights and metrics</p>
+        </div>
+
+        <!-- Stats Overview Cards -->
+        <div class="stats-grid">
+            <div class="stat-card" id="totalGenresCard">
+                <div class="stat-info">
+                    <div class="stat-value" id="totalGenres">-</div>
+                    <div class="stat-label">Total Genres</div>
+                </div>
+            </div>
+            <div class="stat-card" id="totalStreamsCard">
+                <div class="stat-info">
+                    <div class="stat-value" id="totalStreams">-</div>
+                    <div class="stat-label">Total Streams</div>
+                </div>
+            </div>
+            <div class="stat-card" id="avgViewersCard">
+                <div class="stat-info">
+                    <div class="stat-value" id="avgViewers">-</div>
+                    <div class="stat-label">Avg Viewers/Stream</div>
+                </div>
+            </div>
+            <div class="stat-card" id="totalChannelsCard">
+                <div class="stat-info">
+                    <div class="stat-value" id="totalChannels">-</div>
+                    <div class="stat-label">Total Channels</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Average Views by Genre -->
+        <div class="analytics-row">
+            <div class="analytics-card full-width">
+                <div class="card-header">
+                    <h2>Average Views by Genre</h2>
+                    <div class="card-description">Average view count per genre across all livestreams</div>
+                </div>
+                <div class="card-content">
+                    <div class="chart-container">
+                        <canvas id="avgViewsChart"></canvas>
+                    </div>
+                    <div class="data-table-container">
+                        <table id="avgViewsTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Genre</th>
+                                    <th>Average Views</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="2">Loading data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Channels and Top Channels -->
+        <div class="analytics-row two-columns">
+            <div class="analytics-card">
+                <div class="card-header">
+                    <h2>New Channels</h2>
+                    <div class="card-description">Channels with fewer than 10 streams</div>
+                </div>
+                <div class="card-content">
+                    <div class="chart-container-small">
+                        <canvas id="newChannelsChart"></canvas>
+                    </div>
+                    <div class="data-table-container">
+                        <table id="newChannelsTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Channel Name</th>
+                                    <th>Stream Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="2">Loading data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <div class="card-header">
+                    <h2>Top Performing Channels</h2>
+                    <div class="card-description">Channels with highest average views</div>
+                </div>
+                <div class="card-content">
+                    <div class="chart-container-small">
+                        <canvas id="topChannelsChart"></canvas>
+                    </div>
+                    <div class="data-table-container">
+                        <table id="topChannelsTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Channel Name</th>
+                                    <th>Avg Views</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="3">Loading data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subscriber Analysis and Prolific Subscribers -->
+        <div class="analytics-row two-columns">
+            <!-- Subscriber Analysis Card -->
+            <div class="analytics-card">
+                <div class="card-header">
+                    <h2>Subscriber Analysis</h2>
+                    <div class="card-description">
+                        <label for="channelSelect">Select a channel to analyze subscribers:</label>
+                        <select id="channelSelect" class="channel-select">
+                            <option value="">Loading channels...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="chart-container-half">
+                        <canvas id="subscriberTierChart"></canvas>
+                    </div>
+                    <div class="data-table-container">
+                        <table id="subscribersTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Subscription Tier Fee</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="2">Select a channel to view subscribers</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prolific Subscribers Card -->
+            <div class="analytics-card">
+                <div class="card-header">
+                    <h2>Prolific Subscribers</h2>
+                    <div class="card-description">Viewers who subscribe to all channels on the site</div>
+                </div>
+                <div class="card-content">
+                    <div class="prolific-container">
+                        <div id="prolificsubscribersList" class="prolific-list">
+                            <div class="loading">Loading prolific subscribers   ...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="verifyAuth.js" defer></script>
+    <script src="navbar.js" defer></script>
+    <script src="analytics.js" defer></script>
+</body>
+</html>

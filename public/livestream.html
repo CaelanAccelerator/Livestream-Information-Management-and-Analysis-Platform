@@ -15,6 +15,7 @@
             <a href="livestream.html" id="nav-livestream" class="active">Livestream</a>
             <a href="vod.html" id="nav-vod">VODs</a>
             <a href="movies.html" id="nav-movies">Movies & TV</a>
+            <a href="analytics.html" id="nav-analytics">Analytics</a>
             <a href="livestreamer.html" id="nav-streamer-dashboard">Streamer Dashboard</a>
         </div>
         <div class="nav-right">
@@ -31,7 +32,10 @@
                 <video id="remoteVideo" autoplay playsinline style="display: none; width: 100%; height: 100%;"></video>
             </div>
             
-            <div id="streamStatus" style="color: white; text-align: center; padding: 10px;">Stream offline</div>
+            <div class="stream-controls">
+                <div id="streamStatus" class="stream-status">Stream offline</div>
+                <button id="subscribeBtn" class="subscribe-btn" disabled>Subscribe</button>
+            </div>
             
             <div id="genreContainer" class="genre-container"></div>
         </div>
@@ -41,6 +45,7 @@
             <div class="chat-header">
                 <h3>Chat Room</h3>
                 <div id="chatStatus" style="font-size: 12px; color: white;">Not in a stream</div>
+                <div id="streamerInfo" style="font-size: 12px; color: white; margin-top: 5px;"></div>
             </div>
             <div id="chatMessages" class="chat-messages">
                 <div class="status-message">Join a stream to start chatting</div>

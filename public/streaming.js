@@ -78,7 +78,7 @@ class StreamingHelper {
             // Use getDisplayMedia for screen sharing instead of getUserMedia
             this.localStream = await navigator.mediaDevices.getDisplayMedia({ 
                 video: true,
-                audio: true  // This will share system audio if supported
+                audio: true  // Will share system audio if supported
             });
             
             // Show local video
@@ -86,7 +86,6 @@ class StreamingHelper {
                 window.onLocalStream(this.localStream);
             }
             
-            // Join as broadcaster
             if (!this.socket) {
                 console.error('Socket not initialized');
                 return false;
@@ -95,7 +94,7 @@ class StreamingHelper {
             this.socket.emit('broadcaster-join', streamID);
             console.log('Emitted broadcaster-join for stream:', streamID);
             
-            // Handle when user stops screen sharing via browser UI
+            // Handle when user stops screen sharing via separate browser UI........
             this.localStream.getVideoTracks()[0].onended = () => {
                 console.log('Screen sharing was stopped by user');
                 this.stopBroadcast();
@@ -116,15 +115,14 @@ class StreamingHelper {
         }
     }
 
-    // Watch a stream (for viewer)
+    // Watch a stream (as viewer)
     async watchStream(streamID) {
         console.log('Watching stream:', streamID);
         try {
             this.isBroadcaster = false;
             this.currentStreamID = streamID;
-            this.isWatching = true;  // Set flag
+            this.isWatching = true;
             
-            // Join as viewer
             if (!this.socket) {
                 console.error('Socket not initialized');
                 return false;
@@ -268,7 +266,7 @@ class StreamingHelper {
         this.isBroadcaster = false;
         this.currentStreamID = null;
         
-        // Notify UI that stream ended (this will trigger the video cleanup)
+        // Notify UI that stream ended (will trigger the video cleanup)
         if (window.onStreamEnded) {
             window.onStreamEnded();
         }

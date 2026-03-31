@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>StreamApp - Media Player</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="navbar.css">
+    <link rel="stylesheet" href="player.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-left">
+            <a href="home.html" id="nav-home">Home</a>
+            <a href="livestream.html" id="nav-livestream">Livestream</a>
+            <a href="vod.html" id="nav-vod">VODs</a>
+            <a href="movies.html" id="nav-movies" class="active">Movies & TV</a>
+            <a href="analytics.html" id="nav-analytics">Analytics</a>
+            <a href="livestreamer.html" id="nav-streamer-dashboard">Streamer Dashboard</a>
+        </div>
+        <div class="nav-right">
+            <span class="nav-username-display" id="nav-usernameDisplay"></span>
+            <button onclick="logout()" class="nav-logout-btn">Logout</button>
+        </div>
+    </nav>
+
+    <div class="player-container">
+        <div class="video-container">
+            <video id="videoPlayer" controls autoplay class="video-player">
+                <source id="videoSource" src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        
+        <div class="media-info">
+            <h1 id="mediaTitle">Loading...</h1>
+            <div id="mediaDetails" class="media-details"></div>
+            <button onclick="goBack()" class="back-btn">← Back to Movies & TV</button>
+        </div>
+    </div>
+
+    <script src="verifyAuth.js" defer></script>
+    <script src="navbar.js" defer></script>
+    <script src="player.js" defer></script>
+</body>
+</html>

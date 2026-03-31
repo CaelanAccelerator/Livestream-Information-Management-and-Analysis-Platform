@@ -1,7 +1,9 @@
 // State variables
 let currentStreamID = null;
 let currentStreamName = null;
+let currentStreamerName = null;
 let messagePollingInterval = null;
+let isSubscribed = false;
 
 // DOM elements
 const chatMessagesDiv = document.getElementById('chatMessages');
@@ -9,6 +11,9 @@ const chatInput = document.getElementById('chatInput');
 const sendMessageBtn = document.getElementById('sendMessageBtn');
 const chatStatus = document.getElementById('chatStatus');
 const videoStatus = document.getElementById('videoStatus');
+const streamerInfo = document.getElementById('streamerInfo');
+const subscribeBtn = document.getElementById('subscribeBtn');
+
 
 // Load available streams
 async function loadStreams() {
@@ -51,12 +56,104 @@ async function loadStreams() {
                 card.innerHTML = `
                     <div class="stream-card-box">▶</div>
                     <div class="stream-card-name">${escapeHtml(stream[1])}</div>
+                    <div class="stream-card-streamer">${escapeHtml(stream[2])}</div>
                 `;
                 shelf.appendChild(card);
             });
         });
     } catch (error) {
         console.error('Failed to load gallery:', error);
+    }
+}
+
+// Check if user is subscribed to a channel
+async function checkSubscriptionStatus(channelName) {
+    try {
+        const response = await fetch(`/viewers/${encodeURIComponent(currentUser)}/subscriptions`);
+        const result = await response.json();
+        const subscriptions = result.data || [];
+        
+        return subscriptions.some(sub => sub[0] === channelName);
+    } catch (error) {
+        console.error('Failed to check subscription status:', error);
+        return false;
+    }
+}
+
+// Subscribe to current streamer
+async function subscribeToStreamer() {
+    if (!currentStreamerName) {
+        alert('No streamer selected');
+        return;
+    }
+    
+    if (isSubscribed) {
+        // Unsubscribe
+        if (!confirm(`Unsubscribe from ${currentStreamerName}?`)) {
+            return;
+        }
+        
+        try {
+            const response = await fetch('/unsubscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser,
+                    channelName: currentStreamerName
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                isSubscribed = false;
+                updateSubscribeButton();
+                alert(`Unsubscribed from ${currentStreamerName}`);
+            } else {
+                alert('Failed to unsubscribe. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error unsubscribing:', error);
+            alert('Error unsubscribing. Please try again.');
+        }
+    } else {
+        // Subscribe
+        try {
+            const response = await fetch('/subscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser,
+                    channelName: currentStreamerName
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                isSubscribed = true;
+                updateSubscribeButton();
+                //alert(`Subscribed to ${currentStreamerName}`);
+            } else {
+                alert('Failed to subscribe. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error subscribing:', error);
+            alert('Error subscribing. Please try again.');
+        }
+    }
+}
+
+// Update subscribe button appearance
+function updateSubscribeButton() {
+    if (subscribeBtn) {
+        if (isSubscribed) {
+            subscribeBtn.textContent = 'Unsubscribe';
+            subscribeBtn.classList.add('subscribed');
+        } else {
+            subscribeBtn.textContent = 'Subscribe';
+            subscribeBtn.classList.remove('subscribed');
+        }
     }
 }
 
@@ -68,7 +165,7 @@ async function joinStream(streamID) {
     }
 
     // First, clean up any current stream
-    cleanupCurrentStream();
+    await cleanupCurrentStream();
 
     try {
         const response = await fetch(`/streams/${streamID}`);
@@ -78,6 +175,12 @@ async function joinStream(streamID) {
             // Stream exists and is online
             currentStreamID = streamID;
             currentStreamName = result.data[1];
+            currentStreamerName = result.data[2];
+            
+            
+            // Check subscription status
+            isSubscribed = await checkSubscriptionStatus(currentStreamerName);
+            updateSubscribeButton();
             
             // Update UI
             if (videoStatus) {
@@ -85,6 +188,10 @@ async function joinStream(streamID) {
                 videoStatus.style.display = 'block';
             }
             if (chatStatus) chatStatus.textContent = `Chat: ${currentStreamName}`;
+            if (streamerInfo) streamerInfo.textContent = `Streamer: ${currentStreamerName}`;
+            
+            // Enable subscribe button
+            if (subscribeBtn) subscribeBtn.disabled = false;
             
             if (chatInput) chatInput.disabled = false;
             if (sendMessageBtn) sendMessageBtn.disabled = false;
@@ -94,7 +201,7 @@ async function joinStream(streamID) {
             await loadChatMessages();
             startMessagePolling();
             
-            // Start watching the stream
+            // Start watching the stream, will trigger viewer-join via WebSocket
             const streamStatusElem = document.getElementById('streamStatus');
             if (streamStatusElem) streamStatusElem.textContent = 'Connecting to stream...';
             
@@ -102,19 +209,17 @@ async function joinStream(streamID) {
                 await streamingHelper.watchStream(streamID);
             }
         } else {
-            // Stream doesn't exist or is offline
             alert('Stream is offline or does not exist');
-            // UI is already cleaned up from the cleanupCurrentStream call at the start
         }
     } catch (error) {
         console.error('Failed to join stream:', error);
         alert('Error joining stream');
-        // UI is already cleaned up from the cleanupCurrentStream call at the start
     }
 }
 
 // Cleanup function to stop all streaming activity
-function cleanupCurrentStream() {
+async function cleanupCurrentStream() {
+    
     // Stop WebRTC connection first
     if (streamingHelper) {
         streamingHelper.stopWatching();
@@ -123,11 +228,19 @@ function cleanupCurrentStream() {
     // Clear current stream state
     currentStreamID = null;
     currentStreamName = null;
+    currentStreamerName = null;
+    isSubscribed = false;
+    
+    // Disable subscribe button
+    if (subscribeBtn) {
+        subscribeBtn.disabled = true;
+        subscribeBtn.textContent = 'Subscribe';
+        subscribeBtn.classList.remove('subscribed');
+    }
     
     // Clear video element completely
     const remoteVideo = document.getElementById('remoteVideo');
     if (remoteVideo) {
-        // Stop all tracks
         if (remoteVideo.srcObject) {
             remoteVideo.srcObject.getTracks().forEach(track => track.stop());
             remoteVideo.srcObject = null;
@@ -151,6 +264,7 @@ function cleanupCurrentStream() {
     
     // Reset chat
     if (chatStatus) chatStatus.textContent = 'Not in a stream';
+    if (streamerInfo) streamerInfo.textContent = '';
     if (chatInput) chatInput.disabled = true;
     if (sendMessageBtn) sendMessageBtn.disabled = true;
     if (chatMessagesDiv) chatMessagesDiv.innerHTML = '<div class="status-message">Join a stream to start chatting</div>';
@@ -334,9 +448,17 @@ function initStreaming() {
             }
             
             if (chatStatus) chatStatus.textContent = 'Not in a stream';
+            if (streamerInfo) streamerInfo.textContent = '';
             if (chatInput) chatInput.disabled = true;
             if (sendMessageBtn) sendMessageBtn.disabled = true;
             if (chatMessagesDiv) chatMessagesDiv.innerHTML = '<div class="status-message">Join a stream to start chatting</div>';
+            
+            // Disable subscribe button
+            if (subscribeBtn) {
+                subscribeBtn.disabled = true;
+                subscribeBtn.textContent = 'Subscribe';
+                subscribeBtn.classList.remove('subscribed');
+            }
             
             if (messagePollingInterval) {
                 clearInterval(messagePollingInterval);
@@ -345,13 +467,15 @@ function initStreaming() {
             
             currentStreamID = null;
             currentStreamName = null;
+            currentStreamerName = null;
+            isSubscribed = false;
             
             loadStreams();
         };
         
         window.onStreamOffline = (message) => {
             const streamStatusElem = document.getElementById('streamStatus');
-            if (streamStatusElem) streamStatusElem.textContent = message;
+            if (streamStatusElem) streamStatusElem.textContent = 'Stream offline';
         };
     }
 }
@@ -361,6 +485,7 @@ if (sendMessageBtn) sendMessageBtn.addEventListener('click', sendMessage);
 if (chatInput) chatInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') sendMessage();
 });
+if (subscribeBtn) subscribeBtn.addEventListener('click', subscribeToStreamer);
 
 // Initialize
 loadStreams();
