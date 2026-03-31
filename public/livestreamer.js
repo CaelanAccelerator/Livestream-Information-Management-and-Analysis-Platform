@@ -15,6 +15,7 @@ const localVideo = document.getElementById('localVideo');
 const broadcastStatus = document.getElementById('broadcastStatus');
 const activeStreamInfo = document.getElementById('activeStreamInfo');
 const activeStreamNameSpan = document.getElementById('activeStreamName');
+const activeStreamStatusSpan = document.getElementById('activeStreamStatus');
 const viewerCountSpan = document.getElementById('viewerCount');
 
 // Initialize page
@@ -83,6 +84,22 @@ async function initStreamerPage() {
     if (stopBroadcastBtn) {
         stopBroadcastBtn.addEventListener('click', stopBroadcasting);
     }
+
+    // Set initial button states
+    if (startBroadcastBtn) {
+        startBroadcastBtn.disabled = true;
+        startBroadcastBtn.textContent = 'Go Live';
+    }
+    if (stopBroadcastBtn) {
+        stopBroadcastBtn.disabled = true;
+    }
+
+    // Initialize stream info display
+    if (activeStreamStatusSpan) activeStreamStatusSpan.textContent = 'Offline';
+    if (activeStreamNameSpan) activeStreamNameSpan.textContent = 'None';
+    if (activeStreamInfo) {
+        activeStreamInfo.classList.add('offline');
+    }
 }
 
 // Load genres for dropdown
@@ -127,8 +144,9 @@ async function loadMyStreams() {
                 streamItem.innerHTML = `
                     <strong>${escapeHtml(stream[1])}</strong><br>
                     <small>Views: ${stream[2]} | Duration: ${stream[3]} min</small>
+                    ${isBroadcasting && currentBroadcastStreamID === stream[0] ? '<span style="color: #4CAF50;"> LIVE</span>' : ''}
                 `;
-                streamItem.onclick = () => selectStream(stream[0], stream[1]);
+                streamItem.onclick = (e) => selectStream(stream[0], stream[1], e);
                 myStreamsList.appendChild(streamItem);
             });
         }
@@ -139,8 +157,21 @@ async function loadMyStreams() {
 
 // Select a stream to broadcast
 function selectStream(streamID, streamName) {
+    // Don't allow selection if currently broadcasting
+    if (isBroadcasting) {
+        alert('Cannot select another stream while broadcasting. Please end your current broadcast first.');
+        return;
+    }
+
+
     currentBroadcastStreamID = streamID;
     currentBroadcastStreamName = streamName;
+
+    if (startBroadcastBtn) {
+        startBroadcastBtn.disabled = false;
+        startBroadcastBtn.style.display = 'block';
+        startBroadcastBtn.textContent = `Go Live`;
+    }
     
     // Highlight selected stream
     const streamItems = document.querySelectorAll('.stream-item');
@@ -149,9 +180,19 @@ function selectStream(streamID, streamName) {
     
     // Show start broadcast button
     if (startBroadcastBtn) {
+        startBroadcastBtn.disabled = false;
         startBroadcastBtn.style.display = 'block';
-        startBroadcastBtn.textContent = `Go Live: ${streamName}`;
+        startBroadcastBtn.textContent = `Go Live`;
     }
+
+    // Update stream info with selected stream (offline state)
+    if (activeStreamNameSpan) activeStreamNameSpan.textContent = streamName;
+    if (activeStreamStatusSpan) activeStreamStatusSpan.textContent = 'Offline';
+    if (activeStreamInfo) {
+        activeStreamInfo.classList.remove('live');
+        activeStreamInfo.classList.add('offline');
+    }
+    if (viewerCountSpan) viewerCountSpan.textContent = '0';
     
     if (broadcastStatus) {
         broadcastStatus.textContent = `Ready to broadcast: ${streamName}`;
@@ -204,7 +245,7 @@ async function createNewStream() {
             
             alert('Stream created successfully!');
             await loadMyStreams();
-            selectStream(newStreamID, streamName);
+            //selectStream(newStreamID, streamName);
         } else {
             alert('Failed to create stream');
         }
@@ -225,6 +266,11 @@ async function startBroadcasting() {
         alert('Please select a stream first');
         return;
     }
+
+    if (isBroadcasting) {
+        alert('Already broadcasting!');
+        return;
+    }
     
     if (!streamingHelper) {
         alert('Streaming helper not initialized. Please refresh the page.');
@@ -240,14 +286,33 @@ async function startBroadcasting() {
     
     if (success) {
         isBroadcasting = true;
-        if (startBroadcastBtn) startBroadcastBtn.style.display = 'none';
-        if (stopBroadcastBtn) stopBroadcastBtn.style.display = 'block';
+
+        // Disable stream selection
+        const streamItems = document.querySelectorAll('.stream-item');
+        streamItems.forEach(item => {
+            item.style.opacity = '0.5';
+            item.style.cursor = 'not-allowed';
+            item.style.pointerEvents = 'none';
+        });
+
+        // Update buttons
+        if (startBroadcastBtn) startBroadcastBtn.disabled = true;
+        if (stopBroadcastBtn) stopBroadcastBtn.disabled = false;
+
         if (broadcastStatus) {
             broadcastStatus.textContent = 'LIVE NOW! (Screen sharing active)';
             broadcastStatus.className = 'broadcast-status live';
         }
-        if (activeStreamInfo) activeStreamInfo.style.display = 'block';
+
+
+        // Update stream info to live state
+        if (activeStreamStatusSpan) activeStreamStatusSpan.textContent = 'Live';
+        if (activeStreamInfo) {
+            activeStreamInfo.classList.remove('offline');
+            activeStreamInfo.classList.add('live');
+        }
         if (activeStreamNameSpan) activeStreamNameSpan.textContent = currentBroadcastStreamName;
+        if (viewerCountSpan) viewerCountSpan.textContent = '0';
     } else {
         if (broadcastStatus) {
             broadcastStatus.textContent = 'Failed to start broadcast - please check permissions';
@@ -265,13 +330,31 @@ async function stopBroadcasting() {
     }
     
     isBroadcasting = false;
-    if (startBroadcastBtn) startBroadcastBtn.style.display = 'block';
-    if (stopBroadcastBtn) stopBroadcastBtn.style.display = 'none';
+    
+    // Re-enable stream selection
+    const streamItems = document.querySelectorAll('.stream-item');
+    streamItems.forEach(item => {
+        item.style.opacity = '1';
+        item.style.cursor = 'pointer';
+        item.style.pointerEvents = 'auto';
+    });
+    
+    // Update buttons
+    if (startBroadcastBtn) startBroadcastBtn.disabled = false;
+    if (stopBroadcastBtn) stopBroadcastBtn.disabled = true;
+    
     if (broadcastStatus) {
         broadcastStatus.textContent = 'Broadcast ended';
         broadcastStatus.className = 'broadcast-status offline';
     }
-    if (activeStreamInfo) activeStreamInfo.style.display = 'none';
+    
+    // Update stream info to offline state
+    if (activeStreamStatusSpan) activeStreamStatusSpan.textContent = 'Offline';
+    if (activeStreamInfo) {
+        activeStreamInfo.classList.remove('live');
+        activeStreamInfo.classList.add('offline');
+    }
+    if (viewerCountSpan) viewerCountSpan.textContent = '0';
     
     // Clear video
     if (localVideo.srcObject) {

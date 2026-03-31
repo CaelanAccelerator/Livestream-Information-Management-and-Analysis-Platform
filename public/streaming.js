@@ -197,18 +197,8 @@ class StreamingHelper {
             console.log('Stream tracks:', remoteStream.getTracks());
             
             // Show remote video
-            if (window.onRemoteStream) {
-                window.onRemoteStream(remoteStream);
-            } else {
-                // Fallback: try to attach directly
-                const remoteVideo = document.getElementById('remoteVideo');
-                if (remoteVideo) {
-                    remoteVideo.srcObject = remoteStream;
-                    remoteVideo.style.display = 'block';
-                    remoteVideo.play().catch(e => console.error('Error playing video:', e));
-                    console.log('Attached remote stream to video element');
-                }
-            }
+            window.onRemoteStream(remoteStream);
+            
         });
         
         this.peer.on('error', (err) => {

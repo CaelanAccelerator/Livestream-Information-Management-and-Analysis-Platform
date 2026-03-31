@@ -35,7 +35,7 @@
                 <select id="streamGenreSelect" class="genre-select">
                     <option value="">Select Genre</option>
                 </select>
-                <button id="createStreamBtn" class="btn btn-primary">Create Stream</button>
+                <button id="createStreamBtn" class="btn btn-teal">Create Stream</button>
             </div>
 
             <div class="my-streams-section">
@@ -60,12 +60,13 @@
                 </div>
 
                 <div class="broadcast-controls">
-                    <button id="startBroadcastBtn" class="btn btn-success" style="display: none;">Go Live</button>
-                    <button id="stopBroadcastBtn" class="btn btn-danger" style="display: none;">Stop Broadcast</button>
+                    <button id="startBroadcastBtn" class="btn btn-success" disabled>Go Live</button>
+                    <button id="stopBroadcastBtn" class="btn btn-danger" disabled>Stop Broadcast</button>
                 </div>
 
-                <div class="stream-info" style="display: none;" id="activeStreamInfo">
-                    <p><strong>Currently Streaming:</strong> <span id="activeStreamName"></span></p>
+                <div class="stream-info offline" id="activeStreamInfo">
+                    <p><strong>Stream Status:</strong> <span id="activeStreamStatus">Offline</span></p>
+                    <p><strong>Stream Name:</strong> <span id="activeStreamName">None</span></p>
                     <p><strong>Viewers:</strong> <span id="viewerCount">0</span></p>
                 </div>
             </div>

@@ -1,39 +1,83 @@
 /* Streamer Dashboard Styles */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    height: 100vh;
+}
+
 .streamer-container {
     display: flex;
     gap: 20px;
     padding: 20px;
-    min-height: calc(100vh - 90px);
+    height: calc(100vh - 50px);
     background: linear-gradient(135deg, black 0%, purple 100%);
+    overflow: hidden;
+    box-sizing: border-box;
+    margin: 0;
+    position: relative;
+    top: 50px;
 }
 
 .streamer-left-panel {
     flex: 1;
-    background: rgba(0, 0, 0, 0.8);
+    background: black;
     border-radius: 8px;
     padding: 20px;
     color: white;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+    box-sizing: border-box;
+    border: 2px solid purple;
 }
 
 .streamer-right-panel {
     flex: 2;
-    background: rgba(0, 0, 0, 0.8);
+    background: black;
     border-radius: 8px;
     padding: 20px;
     color: white;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+    box-sizing: border-box;
+    border: 2px solid purple;
 }
 
 .streamer-header {
-    margin-bottom: 30px;
-    padding-bottom: 20px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
     border-bottom: 2px solid purple;
+    flex-shrink: 0;
+}
+
+.streamer-header h2 {
+    margin: 0 0 5px 0;
+}
+
+.streamer-header p {
+    margin: 0;
 }
 
 .create-stream-section {
-    margin-bottom: 30px;
+    margin-bottom: 20px;
     padding: 15px;
-    background: rgba(128, 0, 128, 0.3);
+    background: indigo;
     border-radius: 8px;
+    flex-shrink: 0;
+    border: 2px solid purple;
+}
+
+.create-stream-section h3 {
+    margin: 0 0 15px 0;
+    color: white;
 }
 
 .genre-select {
@@ -42,24 +86,83 @@
     margin: 10px 0;
     border-radius: 4px;
     background: white;
+    border: 1px solid white;
+    font-size: 14px;
+}
+
+.genre-select:focus {
+    outline: none;
+    border-color: purple;
+}
+
+.btn-teal {
+    background-color: teal;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    width: 100%;
+    transition: background-color 0.3s;
+}
+
+.btn-teal:hover {
+    background-color: cyan;
 }
 
 .my-streams-section {
-    margin-top: 20px;
+    margin-top: 15px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.my-streams-section h3 {
+    flex-shrink: 0;
+    margin: 0 0 10px 0;
 }
 
 .streams-list {
-    max-height: 400px;
+    flex: 1;
     overflow-y: auto;
+    min-height: 0;
+    padding-right: 5px;
+}
+
+/* Custom scrollbar styling */
+.streams-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.streams-list::-webkit-scrollbar-track {
+    background: black;
+    border-radius: 4px;
+}
+
+.streams-list::-webkit-scrollbar-thumb {
+    background: indigo;
+    border-radius: 4px;
+}
+
+.streams-list::-webkit-scrollbar-thumb:hover {
+    background: purple;
 }
 
 .stream-item {
     background: rgba(255, 255, 255, 0.1);
     padding: 10px;
-    margin: 10px 0;
+    margin: 8px 0;
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.3s;
+}
+
+.stream-item:last-child {
+    margin-bottom: 0;
 }
 
 .stream-item:hover {
@@ -69,39 +172,37 @@
 
 .stream-item.active {
     background: purple;
-    border-left: 4px solid #4CAF50;
+    border-left: 4px solid greenyellow;
 }
 
 .broadcast-studio {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     text-align: center;
 }
 
-.video-preview {
-    background: black;
-    border-radius: 8px;
-    margin: 20px 0;
-    min-height: 400px;
-    position: relative;
-}
-
-.video-preview video {
-    border-radius: 8px;
+.broadcast-studio h3 {
+    margin: 0 0 15px 0;
+    flex-shrink: 0;
 }
 
 .broadcast-status {
-    padding: 10px;
+    padding: 8px;
     border-radius: 4px;
     margin: 10px 0;
     font-weight: bold;
+    flex-shrink: 0;
+    font-size: 14px;
 }
 
 .broadcast-status.live {
-    background: #ff0000;
+    background: darkred;
     color: white;
 }
 
 .broadcast-status.offline {
-    background: #666;
+    background: dimgray;
     color: white;
 }
 
@@ -109,33 +210,120 @@
     display: flex;
     gap: 10px;
     justify-content: center;
-    margin: 20px 0;
+    margin: 15px 0;
+    flex-shrink: 0;
 }
 
 .btn-success {
-    background-color: #4CAF50;
+    background-color: darkgreen;
     color: white;
-    padding: 12px 24px;
+    padding: 10px 20px;
     border: none;
     border-radius: 4px;
     cursor: pointer;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
+    flex: 1;
 }
 
-.btn-success:hover {
-    background-color: #45a049;
+.btn-success:hover:not(:disabled) {
+    background-color: green;
+}
+
+.btn-success:disabled {
+    background-color: lightgreen;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.btn-danger {
+    background-color: darkred;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    flex: 1;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background-color: red;
+}
+
+.btn-danger:disabled {
+    background-color: lightcoral;
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
 .stream-info {
     background: rgba(76, 175, 80, 0.2);
-    padding: 15px;
+    padding: 12px;
     border-radius: 8px;
-    margin-top: 20px;
+    margin-top: 15px;
+    transition: all 0.3s;
+    flex-shrink: 0;
+}
+
+.stream-info p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.stream-info.offline {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.stream-info.live {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.video-preview {
+    background: black;
+    border-radius: 8px;
+    margin: 15px 0;
+    min-height: 250px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.video-preview video {
+    width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.video-placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: black;
+    color: white;
+    border-radius: 8px;
 }
 
 @media (max-width: 768px) {
     .streamer-container {
         flex-direction: column;
+        height: auto;
+        overflow: auto;
+        top: 0;
+    }
+    
+    .streamer-left-panel,
+    .streamer-right-panel {
+        height: auto;
+        min-height: 500px;
     }
 }
