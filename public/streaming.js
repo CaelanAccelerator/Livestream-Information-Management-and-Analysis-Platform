@@ -7,6 +7,7 @@ class StreamingHelper {
         this.isBroadcaster = false;
         this.currentStreamID = null;
         this.viewers = new Map();
+        this.isWatching = false;
     }
 
     // Initialize socket connection
@@ -121,6 +122,7 @@ class StreamingHelper {
         try {
             this.isBroadcaster = false;
             this.currentStreamID = streamID;
+            this.isWatching = true;  // Set flag
             
             // Join as viewer
             if (!this.socket) {
@@ -177,6 +179,10 @@ class StreamingHelper {
     async handleOffer(data) {
         console.log('Handling offer from broadcaster');
         if (this.isBroadcaster) return;
+        if (!this.isWatching) {
+            console.log('Not watching, ignoring offer');
+            return;
+        }
         
         this.peer = new SimplePeer({
             initiator: false,
@@ -194,11 +200,9 @@ class StreamingHelper {
         
         this.peer.on('stream', (remoteStream) => {
             console.log('Received remote stream!', remoteStream);
-            console.log('Stream tracks:', remoteStream.getTracks());
-            
-            // Show remote video
-            window.onRemoteStream(remoteStream);
-            
+            if (this.isWatching && window.onRemoteStream) {
+                window.onRemoteStream(remoteStream);
+            }
         });
         
         this.peer.on('error', (err) => {
@@ -254,6 +258,8 @@ class StreamingHelper {
     // Stop watching
     stopWatching() {
         console.log('Stopping watch');
+        this.isWatching = false;
+        
         if (this.peer) {
             this.peer.destroy();
             this.peer = null;
@@ -261,6 +267,11 @@ class StreamingHelper {
         
         this.isBroadcaster = false;
         this.currentStreamID = null;
+        
+        // Notify UI that stream ended (this will trigger the video cleanup)
+        if (window.onStreamEnded) {
+            window.onStreamEnded();
+        }
     }
 }
 
