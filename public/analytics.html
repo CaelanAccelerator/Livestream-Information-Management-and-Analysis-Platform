@@ -219,45 +219,99 @@
           </div>
           <div class="card-content">
             <h3>Q1 Insert VOD</h3>
-            <input id="q1MediaID" type="number" placeholder="Media ID" />
-            <input id="q1Name" type="text" placeholder="VOD Name" />
-            <input id="q1UploadDate" type="date" />
-            <input id="q1Duration" type="number" placeholder="Duration (FK)" />
-            <input id="q1GenreName" type="text" placeholder="Genre Name" />
-            <input
-              id="q1UploadStreamer"
-              type="text"
-              placeholder="Uploader Channel"
-            />
-            <button id="q1InsertBtn">Insert</button>
-            <div id="q1Message"></div>
+            <div class="split-layout">
+              <div class="half">
+                <input id="q1MediaID" type="number" placeholder="Media ID" />
+                <input id="q1Name" type="text" placeholder="VOD Name" />
+                <input id="q1UploadDate" type="date" />
+                <input
+                  id="q1Duration"
+                  type="number"
+                  placeholder="Duration (FK)"
+                />
+                <input id="q1GenreName" type="text" placeholder="Genre Name" />
+                <input
+                  id="q1UploadStreamer"
+                  type="text"
+                  placeholder="Uploader Channel"
+                />
+                <button id="q1InsertBtn">Insert</button>
+                <div id="q1Message"></div>
+              </div>
+              <div class="half">
+                <div class="data-table-container" id="q1AllVodsContainer">
+                  <table id="q1AllVodsTable" class="data-table">
+                    <thead>
+                      <tr>
+                        <th>mediaID</th>
+                        <th>name</th>
+                        <th>uploadDate</th>
+                        <th>duration</th>
+                        <th>genreName</th>
+                        <th>uploadStreamer</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="6">Loading VOD data...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
 
             <h3>Q2 Update Livestream</h3>
-            <select id="q2StreamID">
-              <option value="">Select Stream ID...</option>
-            </select>
-            <input
-              id="q2StreamName"
-              type="text"
-              placeholder="streamName (optional)"
-            />
-            <input
-              id="q2ViewCount"
-              type="number"
-              placeholder="viewCount (optional)"
-            />
-            <input
-              id="q2Duration"
-              type="number"
-              placeholder="duration (optional)"
-            />
-            <input
-              id="q2GenreName"
-              type="text"
-              placeholder="genreName (optional)"
-            />
-            <button id="q2UpdateBtn">Update</button>
-            <div id="q2Message"></div>
+            <div class="split-layout">
+              <div class="half">
+                <select id="q2StreamID">
+                  <option value="">Select Stream ID...</option>
+                </select>
+                <input
+                  id="q2StreamName"
+                  type="text"
+                  placeholder="streamName (optional)"
+                />
+                <input
+                  id="q2ViewCount"
+                  type="number"
+                  placeholder="viewCount (optional)"
+                />
+                <input
+                  id="q2Duration"
+                  type="number"
+                  placeholder="duration (optional)"
+                />
+                <input
+                  id="q2GenreName"
+                  type="text"
+                  placeholder="genreName (optional)"
+                />
+                <button id="q2UpdateBtn">Update</button>
+                <div id="q2Message"></div>
+              </div>
+              <div class="half">
+                <div class="data-table-container">
+                  <table id="q2AllStreamsTable" class="data-table">
+                    <thead>
+                      <tr>
+                        <th>streamID</th>
+                        <th>streamName</th>
+                        <th>channelName</th>
+                        <th>viewCount</th>
+                        <th>duration</th>
+                        <th>genreName</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="6">Loading stream data...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
 
             <h3>Q3 Delete Viewer</h3>
             <select id="q3ViewerUsername">

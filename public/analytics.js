@@ -20,6 +20,37 @@ const setMessage = (text, eleID) => {
   messageEl.textContent = text;
 };
 
+async function loadQ1AllVods() {
+  const tableBody = document.querySelector("#q1AllVodsTable tbody");
+  if (!tableBody) return;
+
+  try {
+    const response = await fetch("/videos");
+    const result = await response.json();
+    const rows = result.data || [];
+
+    tableBody.innerHTML = "";
+
+    if (rows.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="6">No VOD data found.</td></tr>';
+      return;
+    }
+
+    rows.forEach((row) => {
+      const tr = tableBody.insertRow();
+      tr.insertCell(0).textContent = row[0];
+      tr.insertCell(1).textContent = row[1];
+      tr.insertCell(2).textContent = String(row[2]).split("T")[0];
+      tr.insertCell(3).textContent = row[3];
+      tr.insertCell(4).textContent = row[4];
+      tr.insertCell(5).textContent = row[5];
+    });
+  } catch (error) {
+    tableBody.innerHTML =
+      '<tr><td colspan="6">Failed to load VOD data.</td></tr>';
+  }
+}
+
 async function setupQ1() {
   const button = document.getElementById("q1InsertBtn");
   if (!button) return;
@@ -47,6 +78,7 @@ async function setupQ1() {
     }
 
     try {
+      setMessage("Submitting...", "q1Message");
       const response = await fetch("/requirement/insert", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -63,6 +95,7 @@ async function setupQ1() {
 
       if (response.ok && result.success) {
         setMessage("Insert succeeded.", "q1Message");
+        await loadQ1AllVods();
       } else {
         setMessage(result.message || "Insert failed.", "q1Message");
       }
@@ -70,9 +103,44 @@ async function setupQ1() {
       setMessage("Insert request failed.", "q1Message");
     }
   };
+
+  // Load side-table data without blocking button click binding.
+  loadQ1AllVods();
 }
 
 async function setupQ2() {
+  const loadQ2AllStreams = async () => {
+    const tableBody = document.querySelector("#q2AllStreamsTable tbody");
+    if (!tableBody) return;
+
+    try {
+      const response = await fetch("/streams");
+      const result = await response.json();
+      const rows = result.data || [];
+
+      tableBody.innerHTML = "";
+
+      if (rows.length === 0) {
+        tableBody.innerHTML =
+          '<tr><td colspan="6">No livestream data found.</td></tr>';
+        return;
+      }
+
+      rows.forEach((row) => {
+        const tr = tableBody.insertRow();
+        tr.insertCell(0).textContent = row[0];
+        tr.insertCell(1).textContent = row[1];
+        tr.insertCell(2).textContent = row[2];
+        tr.insertCell(3).textContent = row[3];
+        tr.insertCell(4).textContent = row[4];
+        tr.insertCell(5).textContent = row[5];
+      });
+    } catch (error) {
+      tableBody.innerHTML =
+        '<tr><td colspan="6">Failed to load livestream data.</td></tr>';
+    }
+  };
+
   const loadStreamOptions = async () => {
     const streamSelect = document.getElementById("q2StreamID");
     if (!streamSelect) return;
@@ -94,6 +162,7 @@ async function setupQ2() {
   };
 
   await loadStreamOptions();
+  loadQ2AllStreams();
 
   const button = document.getElementById("q2UpdateBtn");
   if (!button) return;
@@ -132,6 +201,7 @@ async function setupQ2() {
       if (response.ok && result.success) {
         setMessage("update succeeded.", "q2Message");
         await loadStreamOptions();
+        await loadQ2AllStreams();
       } else {
         setMessage(result.message || "update failed.", "q2Message");
       }

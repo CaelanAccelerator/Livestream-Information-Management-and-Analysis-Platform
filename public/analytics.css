@@ -261,3 +261,20 @@
     max-height: 300px;
     overflow-y: auto;
 }
+
+#q1AllVodsContainer {
+    max-height: none;
+    overflow-y: visible;
+}
+
+#q1Message,
+#q2Message,
+#q3Message,
+#q4Message,
+#q5Message {
+    margin-top: 8px;
+    min-height: 20px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+}
