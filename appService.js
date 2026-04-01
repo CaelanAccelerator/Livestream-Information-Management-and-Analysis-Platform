@@ -702,6 +702,7 @@ async function updateLivestreamFlexiblely(streamID, updates) {
 // Q4: SELECTION (Show) -- append the AND/OR and  and conditional from the input
 const ShowAttributes = ['showID', 'showName', 'numberOfEpisodes', 'genreName'];
 const ShowOPS = ['=', '>', '<', '>=', '<=', '!=', 'LIKE'];
+const ShowConnectors = ['AND', 'OR'];
  
 async function selectShowsByCondition(conditions) { //condition = {attribute: ShowAttributes, operator: ShowOPS, value: num/varchar}
     return await withOracleDB(async (connection) => {
@@ -721,7 +722,10 @@ async function selectShowsByCondition(conditions) { //condition = {attribute: Sh
                 where += `${cond.attribute} ${cond.operator} :${b}`;
                 continue;
             }
-            where += ` ${cond.connector} ${cond.attribute} ${cond.operator} :${b}`;
+            const connector = String(cond.connector || '').toUpperCase();
+            if (!ShowConnectors.includes(connector))
+                throw new Error('invalid connector');
+            where += ` ${connector} ${cond.attribute} ${cond.operator} :${b}`;
         }
         return (await connection.execute(`SELECT showID, showName, numberOfEpisodes, genreName FROM Show WHERE ${where}`, binds)).rows;
     }).catch((err) => ({ success: false, error: err.message }));
